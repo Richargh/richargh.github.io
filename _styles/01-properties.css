@@ -167,7 +167,6 @@
         --letter-spacing-l: 0.05em;
         --letter-spacing-xl: 0.08em;
 
-        --transition-fast: 0.15s ease-in-out;
         --shadow-raised: 0 8px 24px var(--color-shadow);
         --shadow-popover: 0 8px 28px var(--color-shadow);
         --shadow-menu: 1px 1px 15px var(--color-shadow);
