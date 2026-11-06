@@ -1,3 +1,22 @@
+- name: Cross-document view transitions
+  url: 'https://web-platform-dx.github.io/web-features-explorer/features/cross-document-view-transitions/'
+  baselineSince: null
+  fallback:
+      category: progressive-enhancement
+      explanation: >-
+          Unsupported browsers navigate normally without an animated transition. Transitions only apply to
+          same-origin pages that both opt in, and are disabled when reduced motion is requested.
+  examples:
+    - description: >-
+        The shared site layout opts every page into the browser's default cross-fade during same-origin
+        navigation, without JavaScript. Reduced-motion preferences disable the transition.
+      language: css
+      code: |
+        @media (prefers-reduced-motion: no-preference) {
+          @view-transition {
+            navigation: auto;
+          }
+        }
 - name: Container style queries
   url: 'https://web-platform-dx.github.io/web-features-explorer/features/container-style-queries/'
   baselineSince: '2026-05-19'

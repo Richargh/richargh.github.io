@@ -22,7 +22,7 @@ export function renderModernWebFeaturesPageDocument(): string {
                   <h1>${escapeHtml(modernWebFeaturesTitle)}</h1>
                   <div class="content">
                     <p>${escapeHtml(modernWebFeaturesDescription)}</p>
-                    <p><a href="https://web-platform-dx.github.io/baseline/">Baseline</a> describes web platform features that work across the core browser set. For this page, any Baseline browser released after <time datetime="${escapeHtml(newestBaselineSince)}">${escapeHtml(newestBaselineSince)}</time> should support every feature listed here.</p>
+                    <p><a href="https://web-platform-dx.github.io/baseline/">Baseline</a> describes web platform features that work across the core browser set. For features with a Baseline date, a Baseline browser released after <time datetime="${escapeHtml(newestBaselineSince)}">${escapeHtml(newestBaselineSince)}</time> should support those features. Features marked “Not yet Baseline” have more limited browser support.</p>
                     ${renderFeatureList(features)}
                   </div>
                 </article>
@@ -31,7 +31,7 @@ export function renderModernWebFeaturesPageDocument(): string {
 }
 
 function newestBaselineDate(features: ModernWebFeature[]): string {
-  return features.reduce((newest, feature) => feature.baselineSince > newest ? feature.baselineSince : newest, "");
+  return features.reduce((newest, feature) => feature.baselineSince !== null && feature.baselineSince > newest ? feature.baselineSince : newest, "");
 }
 
 function renderFeatureList(features: ModernWebFeature[]): string {
@@ -46,7 +46,7 @@ function renderFeature(feature: ModernWebFeature): string {
 
   return `  <dt><a href="${escapeHtml(feature.url)}">${escapeHtml(feature.name)}</a></dt>
   <dd>
-    <p class="modern-web-feature-baseline"><strong>Baseline since:</strong> <time datetime="${escapeHtml(feature.baselineSince)}">${escapeHtml(feature.baselineSince)}</time></p>
+    <p class="modern-web-feature-baseline">${feature.baselineSince === null ? "<strong>Not yet Baseline</strong>" : `<strong>Baseline since:</strong> <time datetime="${escapeHtml(feature.baselineSince)}">${escapeHtml(feature.baselineSince)}</time>`}</p>
     <p class="modern-web-feature-fallback"><strong>Fallback:</strong> <a href="${escapeHtml(fallbackCategory.url)}">${escapeHtml(fallbackCategory.label)}</a> — ${escapeHtml(feature.fallback.explanation)}${fallbackNotes}</p>
     <div class="modern-web-feature-examples">
       ${feature.examples.map(renderExample).join("\n      ")}

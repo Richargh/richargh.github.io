@@ -5,7 +5,7 @@ export interface ModernWebFeature {
   sourcePath: string;
   name: string;
   url: string;
-  baselineSince: string;
+  baselineSince: string | null;
   fallback: ModernWebFeatureFallback;
   examples: ModernWebFeatureExample[];
 }
@@ -39,7 +39,7 @@ export function parseModernWebFeatures(source: string, sourcePath = "_data/moder
   const features = parsed.map((entry, index) => normalizeFeature(entry, sourcePath, index));
   assertUnique(features, (feature) => feature.name, "duplicate modern web feature name");
   assertUnique(features, (feature) => feature.url, "duplicate modern web feature URL");
-  return features.sort((left, right) => right.baselineSince.localeCompare(left.baselineSince) || left.name.localeCompare(right.name));
+  return features.sort((left, right) => (right.baselineSince ?? "9999").localeCompare(left.baselineSince ?? "9999") || left.name.localeCompare(right.name));
 }
 
 function normalizeFeature(entry: unknown, sourcePath: string, index: number): ModernWebFeature {
@@ -53,7 +53,7 @@ function normalizeFeature(entry: unknown, sourcePath: string, index: number): Mo
     sourcePath,
     name: requiredString(object.name, `${location}.name`),
     url: requiredUrl(object.url, `${location}.url`),
-    baselineSince: requiredIsoDate(object.baselineSince, `${location}.baselineSince`),
+    baselineSince: object.baselineSince === null ? null : requiredIsoDate(object.baselineSince, `${location}.baselineSince`),
     fallback: normalizeFallback(object.fallback, `${location}.fallback`),
     examples: object.examples.map((example, exampleIndex) => normalizeExample(example, `${location}.examples[${exampleIndex}]`)),
   };
