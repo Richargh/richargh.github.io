@@ -19,9 +19,9 @@
       country: Lithuania
       date: 2026-12-02
       language: en
-      upcomingSince: 2026-10-12
       logoUrl: /assets/img/conferences/build-stuff-26.avif
       eventUrl: https://buildstuff.events/pages/agenda#aoa-day-1:~:text=Richard%20Gro%C3%9F
+      slideUrl: https://speakerdeck.com/richargh/ironies-of-ai-automation-2026-12-build-stuff-en
 
 - id: ai-mod
   title: Ai-assisted Modernisation
