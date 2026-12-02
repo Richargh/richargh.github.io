@@ -11,6 +11,12 @@
     - label: how-complex-systems-fail
       url: https://how.complexsystems.fail/
       comment: "How Complex Systems Fail Treatise"
+    - label: being-the-hitl
+      url: https://www.youtube.com/watch?v=vpYJMr1pJRY
+      comment: "Being the Human in the Loop – Kevlin Henney"
+    - label: re-not-deskilling
+      url: https://www.youtube.com/watch?v=MuJ4iDO9v7w
+      comment: "Re-Skilling rather than De-Skilling by Michael Feathers - DDD Europe 2026"
   appearances:
     - id: 2026-12-02
       conference: Build Stuff
