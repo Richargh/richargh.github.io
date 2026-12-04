@@ -3,7 +3,7 @@
   tags:
       - java
       - kotlin
-      - virtual threads
+      - virtual-threads
       - coroutines
   references:
       - label: wiki-virtual-thread
