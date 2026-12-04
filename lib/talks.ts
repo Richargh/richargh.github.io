@@ -238,7 +238,8 @@ function normalizeTags(value: unknown, location: string): string[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error(`${location} must be a sequence`);
   return value.map((tag, index) => {
-    if (typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(tag)) throw new Error(`${location}[${index}] must be a lowercase kebab-case tag`);
+    if (typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(tag))
+        throw new Error(`${location}[${index}] must be a lowercase kebab-case tag but is '${tag}'`);
     return tag;
   });
 }
