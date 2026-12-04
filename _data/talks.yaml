@@ -1,3 +1,29 @@
+- id: pausable-exec
+  title: "Programming Without Callback Hell - Virtual Threads vs. Coroutines"
+  tags:
+      - java
+      - kotlin
+      - virtual threads
+      - coroutines
+  references:
+      - label: wiki-virtual-thread
+        url: https://en.wikipedia.org/wiki/Virtual_thread
+        comment: "Wikipedia: Virtual thread"
+      - label: wiki-coroutine
+        url: https://en.wikipedia.org/wiki/Coroutine
+        comment: "Wikipedia: Coroutine"
+  appearances:
+      - id: 2027-02-03
+        conference: JavaLand
+        location: in-person
+        city: Rust
+        country: Germany
+        date: 2027-02-03
+        upcomingSince: 2026-12-04
+        language: en
+        logoUrl: /assets/img/conferences/javaland-26.avif
+        eventUrl: https://meine.doag.org/events/javaland/2027/agenda/#agendaId.9441
+
 - id: iro-ai-auto
   title: Ironies of AI Automation - What 1983 Can Teach Us About AI in 2026
   tags:
