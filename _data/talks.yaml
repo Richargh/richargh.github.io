@@ -12,6 +12,12 @@
       - label: wiki-coroutine
         url: https://en.wikipedia.org/wiki/Coroutine
         comment: "Wikipedia: Coroutine"
+  abstract: >
+      Highly concurrent JVM applications must remain efficient while waiting on databases and remote services. Traditional solutions such as futures and reactive pipelines achieve scalability at a cost: they make developers abandon familiar control flow and data abstractions for callback chains and types that only exist inside the reactive world.
+
+      Java’s virtual threads let us return to sequential, idiomatic code without introducing a separate asynchronous programming model. To understand the design choices and trade-offs, we will contrast them with Kotlin coroutines—an example of how compiler-supported `async`/`await` could have worked on the JVM. We will compare blocking, scheduling, API compatibility, and context propagation, then examine how structured concurrency manages task lifetimes, failures, cancellation, and deadlines.
+
+      Java developers will leave with a clearer understanding of preemptively scheduled virtual threads, why they differ from cooperative `async`/`await`, and when they can replace thread pools or reactive code.
   appearances:
       - id: 2027-02-03
         conference: JavaLand
