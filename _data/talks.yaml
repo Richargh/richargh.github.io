@@ -270,10 +270,10 @@
       city: Frankfurt
       country: Germany
       date: 2026-12-08
-      upcomingSince: 2026-10-12
       language: de
       logoUrl: /assets/img/conferences/it-tage-26.svg
       eventUrl: https://www.ittage.informatik-aktuell.de/programm/2026/destructoring-ist-die-zukunft-von-javas-encapsulation.html
+      slideUrl: https://speakerdeck.com/richargh/destructoring-future-in-java-2026-12-it-tage-de
     - id: 2026-10-05
       conference: Devoxx Belgium
       location: in-person
