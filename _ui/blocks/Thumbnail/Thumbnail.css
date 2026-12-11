@@ -35,6 +35,7 @@
         border-radius: 0;
         color: var(--color-on-accent);
         background: var(--color-danger-background);
+        text-decoration: none;
     }
 
     .thumbnail-play-icon,
@@ -53,7 +54,8 @@
         background: var(--color-danger-hover);
     }
 
-    .thumbnail:focus-visible {
+    .thumbnail:focus-visible,
+    .thumbnail-play:focus-visible {
         outline: 3px solid var(--color-focus-ring);
         outline-offset: -3px;
     }

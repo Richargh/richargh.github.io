@@ -95,6 +95,18 @@ export function buildRouteManifest(posts: Post[], pages: Page[], talks: Talk[] =
             title: "Success stories"
         },
         {
+            urlPath: "/wrapped/2025/",
+            outputKey: outputKeyForUrlPath("/wrapped/2025/"),
+            kind: "page" as const,
+            title: "2025 Wrapped"
+        },
+        {
+            urlPath: "/wrapped/2026/",
+            outputKey: outputKeyForUrlPath("/wrapped/2026/"),
+            kind: "page" as const,
+            title: "2026 Wrapped"
+        },
+        {
             urlPath: "/styles/",
             outputKey: outputKeyForUrlPath("/styles/"),
             kind: "page" as const,

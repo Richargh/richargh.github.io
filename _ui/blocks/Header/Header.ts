@@ -95,7 +95,7 @@ function renderMainNav(): string {
   ].join("\n");
 }
 
-function blogIcon(): string {
+export function blogIcon(): string {
   return `<svg class="icon-blog" width="18" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M9 18H15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M9.5 20H14.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -112,7 +112,7 @@ function talksIcon(): string {
                 </svg>`;
 }
 
-function articleIcon(): string {
+export function articleIcon(): string {
   return `<svg class="icon-published" width="20" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M4 5.5C6.8 5.5 9.2 6.1 12 8V20C9.2 18.1 6.8 17.5 4 17.5V5.5Z" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M20 5.5C17.2 5.5 14.8 6.1 12 8V20C14.8 18.1 17.2 17.5 20 17.5V5.5Z" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -123,7 +123,7 @@ function articleIcon(): string {
                 </svg>`;
 }
 
-function interviewIcon(): string {
+export function interviewIcon(): string {
   return `<svg class="icon-published" width="20" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 14C14.2091 14 16 12.2091 16 10V6C16 3.79086 14.2091 2 12 2C9.79086 2 8 3.79086 8 6V10C8 12.2091 9.79086 14 12 14Z" stroke-width="2"/>
                     <path d="M5 10C5 13.866 8.13401 17 12 17C15.866 17 19 13.866 19 10" stroke-width="2" stroke-linecap="round"/>

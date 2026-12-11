@@ -1,0 +1,75 @@
+import { articlePartAnchor, type Article } from "./articles.ts";
+import type { Post } from "./content.ts";
+import type { InterviewAppearance } from "./interviews.ts";
+import { talkAppearanceUrl, type Talk } from "./talks.ts";
+
+export interface WrappedSources {
+  talks: Talk[];
+  articles: Article[];
+  posts: Post[];
+  interviews: InterviewAppearance[];
+}
+
+export type WrappedKind = "talks" | "articles" | "posts" | "interviews";
+
+export interface WrappedEntry {
+  kind: WrappedKind;
+  title: string;
+  date: string;
+  href: string;
+  context: string;
+  thumbnail?: string;
+  logoUrl?: string;
+  videoUrl?: string;
+  conference?: string;
+  city?: string;
+  talkId?: string;
+  interviewId?: string;
+  articleId?: string;
+  part?: string;
+  subtitle?: string;
+  language?: string;
+  upcoming: boolean;
+}
+
+export function collectWrappedEntries(year: number, sources: WrappedSources, asOf = new Date().toISOString().slice(0, 10)): WrappedEntry[] {
+  const entries: WrappedEntry[] = [];
+  const inYear = (date: string) => date.slice(0, 4) === String(year);
+  for (const talk of sources.talks) {
+    for (const appearance of talk.appearances.filter((item) => inYear(item.date))) {
+      entries.push({
+        kind: "talks", talkId: talk.id, title: appearance.title, date: appearance.date,
+        href: talkAppearanceUrl(appearance), context: [appearance.conference, appearance.city].filter(Boolean).join(" · "),
+        thumbnail: appearance.thumbnail, logoUrl: appearance.logoUrl, videoUrl: appearance.videoUrl,
+        conference: appearance.conference, city: appearance.city,
+        upcoming: appearance.upcoming === true || appearance.upcomingSince !== undefined,
+      });
+    }
+  }
+  for (const article of sources.articles) {
+    for (const part of article.articles) {
+      for (const publication of part.publications.filter((item) => inYear(item.date))) {
+        entries.push({
+          articleId: article.id, part: part.part, subtitle: part.subtitle, language: publication.language,
+          kind: "articles", title: [article.title, part.part ? `Part ${part.part}` : undefined, part.subtitle].filter(Boolean).join(" — "),
+          date: publication.date, href: publication.url ?? `/articles/#${articlePartAnchor(part)}`,
+          context: [publication.publisher, publication.issue, publication.language?.toUpperCase()].filter(Boolean).join(" · "),
+          thumbnail: article.thumbnail, upcoming: publication.upcoming === true || part.upcoming === true,
+        });
+      }
+    }
+  }
+  for (const post of sources.posts.filter((item) => inYear(item.date))) {
+    entries.push({ kind: "posts", title: post.title, date: post.date, href: post.urlPath, context: "Blog post", upcoming: false });
+  }
+  for (const interview of sources.interviews.filter((item) => inYear(item.date))) {
+    entries.push({ kind: "interviews", interviewId: interview.id, title: interview.title, date: interview.date, href: interview.url,
+      context: interview.show, thumbnail: interview.thumbnail, upcoming: false,
+      videoUrl: interview.links.find((link) => link.label.toLowerCase() === "video")?.url
+        ?? (interview.type === "video" || interview.type === "stream" ? interview.url : undefined),
+    });
+  }
+  return entries.filter((entry) => !entry.upcoming && entry.date <= asOf)
+    .toSorted((a, b) => Number(Boolean(b.videoUrl)) - Number(Boolean(a.videoUrl))
+      || b.date.localeCompare(a.date) || a.title.localeCompare(b.title) || a.context.localeCompare(b.context));
+}

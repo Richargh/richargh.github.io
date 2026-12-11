@@ -21,6 +21,8 @@ import { render as renderInterviews } from "../routes/interviews/index.server.ts
 import { render as renderModernWebFeatures } from "../routes/modern-web-features/index.server.ts";
 import { render as renderSuccessStories } from "../routes/success-stories/index.server.ts";
 import { render as renderStyles } from "../routes/styles/index.server.ts";
+import { render as renderWrapped2025 } from "../routes/wrapped/2025/index.server.ts";
+import { render as renderWrapped2026 } from "../routes/wrapped/2026/index.server.ts";
 import { renderAutocompleteText, renderSearchJson } from "../lib/search.ts";
 import { outputPathForUrlPath } from "../lib/output-compat.ts";
 import { assertGeneratedLinksResolve } from "../lib/generated-link-check.ts";
@@ -84,6 +86,11 @@ await mkdir(join(outputDir, "success-stories"), { recursive: true });
 await writeFile(join(outputDir, "success-stories", "index.html"), `${await renderSuccessStories()}\n`, "utf8");
 await mkdir(join(outputDir, "styles"), { recursive: true });
 await writeFile(join(outputDir, "styles", "index.html"), `${renderStyles()}\n`, "utf8");
+
+await mkdir(join(outputDir, "wrapped", "2025"), { recursive: true });
+await writeFile(join(outputDir, "wrapped", "2025", "index.html"), `${await renderWrapped2025()}\n`, "utf8");
+await mkdir(join(outputDir, "wrapped", "2026"), { recursive: true });
+await writeFile(join(outputDir, "wrapped", "2026", "index.html"), `${await renderWrapped2026()}\n`, "utf8");
 
 await assertGeneratedLinksResolve(outputDir);
 
