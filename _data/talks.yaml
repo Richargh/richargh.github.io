@@ -49,6 +49,14 @@
     - label: re-not-deskilling
       url: https://www.youtube.com/watch?v=MuJ4iDO9v7w
       comment: "Re-Skilling rather than De-Skilling by Michael Feathers - DDD Europe 2026"
+  abstract: |
+      In 1983, Lisanne Bainbridge's "Ironies of Automation" argued that the more we automate, the more we degrade the skills of the human operator, who must handle the conditions the automation designer could not think of, but can never build up the experience to do so, because most of his work is automated. She was writing about industrial automation. She could have been describing AI-augmented development. LLMs don't just help us with a task. They do the task for us. They are our cognitive automation.  
+
+      When AI writes most of the code, who can debug the 5% it gets subtly wrong? When agents handle routine incidents, who retains the skills for the novel ones? When juniors are onboarded onto the automation instead of the work, where do tomorrow's experts come from? And when today's experts mostly review instead of build, how long does their expertise last?
+
+      This talk goes through Bainbridge's ironies one by one and shows how each one is playing out in AI-assisted development today. These are not new: industries such as aviation have also run into them. AI is now bringing them to the everyday work of software development.
+
+      But recognising the ironies is only the beginning. Adopting automation is a commitment to actively preserve the human expertise it erodes. We’ll revisit Bainbridge’s recommendations and connecting them with practices such as "calling your shot", "writing to think", and of course "deliberate practice". These offer a starting point, not a complete solution. Resolving these ironies may demand more ingenuity than automating the work in the first place.
   appearances:
     - id: 2026-12-02
       conference: Build Stuff
