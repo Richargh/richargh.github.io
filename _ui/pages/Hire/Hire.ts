@@ -1,5 +1,4 @@
 import { renderCalloutLink } from "../../blocks/CalloutLink/CalloutLink.ts";
-import { renderSecretEmailButton } from "../../blocks/SecretEmailButton/SecretEmailButton.ts";
 import { renderLayout } from "../../layouts/SiteLayout/SiteLayout.ts";
 import { site } from "../../../lib/config.ts";
 import type { Page } from "../../../lib/content.ts";
@@ -10,10 +9,6 @@ export function renderHirePageDocument(page: Page): string {
     .replace(
       "book a slot",
       `<a href="${escapeHtml(site.noObligationCoffeeUrl)}">book a slot</a>`,
-    )
-    .replace(
-      "<p>Of course, you are also very welcome to send me an email.</p>",
-      `<p>Of course, you are also very welcome to ${renderSecretEmailButton({ label: "Send me an E-Mail", subject: "Business inquiry", utilities: ["button-compact", "button-primary"] })}</p>`,
     );
 
   return renderLayout({

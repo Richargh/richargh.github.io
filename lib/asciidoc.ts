@@ -1,4 +1,29 @@
-import { convert } from "@asciidoctor/core";
+import { convert, Extensions } from "@asciidoctor/core";
+import { renderSecretEmailButton } from "../_ui/blocks/SecretEmailButton/SecretEmailButton.ts";
+
+function createExtensionRegistry() {
+  const registry = Extensions.create();
+  registry.inlineMacro("secret-email", function () {
+    this.format("short");
+    this.positionalAttributes("label");
+    this.process(function (parent, _target, attributes) {
+      return this.createInlinePass(parent, renderSecretEmailButton({
+        label: macroText(attributes.label),
+        subject: macroText(attributes.subject),
+        utilities: ["button-compact", "button-primary"],
+      }));
+    });
+  });
+  return registry;
+}
+
+// Inline macro attributes have already undergone AsciiDoc special-character
+// substitution. Undo it before the component renderer escapes the plain text.
+function macroText(value: unknown): string | undefined {
+  return typeof value === "string"
+    ? value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
+    : undefined;
+}
 
 export interface AsciiDocOptions {
   safeMode: "safe" | "server" | "secure";
@@ -33,6 +58,7 @@ export async function convertAsciiDocFragment(source: string, options: AsciiDocO
 
   const html = String(await convert(source, {
     backend: "html5",
+    extension_registry: createExtensionRegistry(),
     safe: options.safeMode,
     standalone: false,
     attributes: {

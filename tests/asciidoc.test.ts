@@ -16,6 +16,25 @@ TIP: Helpful advice.
   assert.match(html, /<div class="admonitionblock tip">/);
 });
 
+test("secret-email inline macro renders the existing email button within prose", async () => {
+  const html = await convertAsciiDocFragment('Contact me: secret-email:[Send me an E-Mail,subject="Business inquiry"].');
+  assert.match(html, /<p>Contact me: <secret-email-button subject="Business inquiry">/);
+  assert.match(html, /class="button button-compact button-primary secret-email-button"/);
+  assert.match(html, /type="button">Send me an E-Mail<\/button>/);
+  assert.match(html, /<\/secret-email-button>\.<\/p>/);
+  assert.doesNotMatch(html, /mailto:|secret-email:\[/);
+});
+
+test("secret-email inline macro uses defaults and escapes its attributes", async () => {
+  const defaults = await convertAsciiDocFragment("secret-email:[]");
+  assert.match(defaults, /subject="Business inquiry"/);
+  assert.match(defaults, />Send email<\/button>/);
+
+  const html = await convertAsciiDocFragment('secret-email:[label="<Contact>",subject="<Inquiry>"]');
+  assert.match(html, /subject="&lt;Inquiry&gt;"/);
+  assert.match(html, />&lt;Contact&gt;<\/button>/);
+});
+
 test("AsciiDoc table column widths use CSS instead of deprecated attributes", async () => {
   const html = await convertAsciiDocFragment(`[cols="1,3"]
 |===
