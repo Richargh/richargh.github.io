@@ -117,7 +117,7 @@ test("wrapped ranks tags across content types without inflating repeated appeara
   assert.match(bronze, /#Post &lt;&amp;&gt;/);
   const bronzeList = bronze.split('</ul>')[0];
   assert.equal((bronzeList.match(/class="wrapped-tag"/g) ?? []).length, 3);
-  assert.match(bronzeList, /aria-label="More topics">…/);
+  assert.match(bronzeList, /title="More topics">…/);
   assert.doesNotMatch(bronzeList, /#Talk/);
   assert.doesNotMatch(gold.split('</ul>')[0], /More topics/);
   const topicId = gold.match(/commandfor="([^"]+)"/)![1];

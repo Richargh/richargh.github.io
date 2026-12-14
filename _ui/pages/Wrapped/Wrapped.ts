@@ -116,7 +116,7 @@ function renderTagMedals(tags: { tag: string; count: number }[], entries: Wrappe
     const label = `${medal.name} topic${winners.length > 1 ? "s" : ""}`;
     return { html: `<section class="wrapped-tags wrapped-tags-${medal.name.toLowerCase()}" aria-label="${label}">
       <h2><span aria-hidden="true">${medal.icon}</span> ${label}</h2>
-      <ul class="wrapped-tag-list">${visibleWinners.map(({ tag }) => `<li><button class="wrapped-tag" type="button" command="toggle-popover" commandfor="${popoverId(tag)}" aria-label="Show content tagged #${escapeHtml(tag)}">#${escapeHtml(tag)}</button></li>`).join("")}${winners.length > 3 ? '<li class="wrapped-tags-more" aria-label="More topics">…</li>' : ""}</ul>
+      <ul class="wrapped-tag-list">${visibleWinners.map(({ tag }) => `<li><button class="wrapped-tag" type="button" command="toggle-popover" commandfor="${popoverId(tag)}" aria-label="Show content tagged #${escapeHtml(tag)}">#${escapeHtml(tag)}</button></li>`).join("")}${winners.length > 3 ? '<li class="wrapped-tags-more" title="More topics">…</li>' : ""}</ul>
       ${visibleWinners.map(({ tag, count }) => renderStatsPopover(popoverId(tag), {
         value: count, label: `items tagged #${tag}`,
         entries: items.filter((entry) => entry.tags.includes(tag)).map((entry) => `${entry.title} — ${entry.context}, ${entry.date}`),
