@@ -3,6 +3,44 @@
         margin: 20px 10px;
     }
 
+    .wrapped-years {
+        margin-bottom: 20px;
+    }
+
+    .wrapped-years ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .wrapped-years a {
+        display: block;
+        padding: 8px 12px;
+        border-radius: var(--radius-pill);
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        text-decoration: none;
+    }
+
+    .wrapped-years a:hover,
+    .wrapped-years a[aria-current="page"] {
+        background: var(--color-background-muted);
+        color: var(--color-text);
+    }
+
+    .wrapped-years a[aria-current="page"] {
+        font-weight: 700;
+    }
+
+    .wrapped-years a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
     .wrapped-page .bento-grid {
         grid-auto-rows: minmax(120px, auto);
     }

@@ -1,5 +1,78 @@
 import { expect, test } from "@playwright/test";
 
+test("Looking back follows Upcoming and links to the latest Wrapped", async ({ page }) => {
+  await page.goto("/");
+  const heading = page.getByRole("heading", { name: "Track record", exact: true });
+  await expect(heading).toBeVisible();
+  await expect(heading.getByRole("link")).toHaveCount(0);
+  const trackRecord = page.getByRole("region", { name: "Track record", exact: true });
+  await expect(trackRecord.getByRole("heading", { name: "Upcoming", level: 3 })).toBeVisible();
+  await expect(trackRecord.getByRole("heading", { name: "Looking back", level: 3 })).toBeVisible();
+  const lookingBack = trackRecord.getByRole("region", { name: "Looking back", exact: true });
+  await expect(lookingBack).toBeVisible();
+  const upcomingBox = (await page.locator("#upcoming").boundingBox())!;
+  const lookingBackBox = (await lookingBack.boundingBox())!;
+  expect(lookingBackBox.y).toBeGreaterThanOrEqual(upcomingBox.y + upcomingBox.height);
+  const link = lookingBack.getByRole("link", { name: "All years →", exact: true });
+  await expect(link).toHaveAttribute("href", "/wrapped/");
+  await link.click();
+  await expect(page).toHaveURL(/\/wrapped\/$/);
+  await expect(page.locator(".wrapped-page h1")).toHaveText("2026Wrapped");
+});
+
+for (const width of [320, 768, 1280]) {
+  test(`Looking back is a shared archive panel on home and hire at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/hire/"]) {
+      await page.goto(path);
+      const trackRecord = page.getByRole("region", { name: "Track record", exact: true });
+      const panel = trackRecord.getByRole("region", { name: "Looking back", exact: true });
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole("heading", { level: 3 })).toHaveText("Looking back");
+      await expect(panel.getByRole("link")).toHaveCount(4);
+      for (const year of [2026, 2025, 2024]) {
+        await expect(panel.getByRole("link", { name: String(year), exact: true })).toHaveAttribute("href", `/wrapped/${year}/`);
+      }
+      await expect(panel.getByRole("link", { name: "All years →" })).toHaveAttribute("href", "/wrapped/");
+      const box = (await panel.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(await panel.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(Math.ceil(box.width));
+      if (path === "/") {
+        const upcoming = page.locator("#upcoming");
+        const upcomingBox = (await upcoming.boundingBox())!;
+        expect(box.y - upcomingBox.y - upcomingBox.height).toBeLessThan(40);
+        await expect(panel).toHaveCSS("background-color", await upcoming.evaluate((element) => getComputedStyle(element).backgroundColor));
+      }
+    }
+  });
+}
+
+for (const year of [2018, 2019, 2020, 2021, 2022, 2023, 2024]) {
+  test(`${year} wrapped is generated and readable`, async ({ page }) => {
+    await page.setViewportSize({ width: 500, height: 900 });
+    const response = await page.goto(`/wrapped/${year}/`);
+    expect(response?.status()).toBe(200);
+    const main = page.locator(".wrapped-page");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(`${year}Wrapped`);
+    const navigation = main.getByRole("navigation", { name: "Wrapped years" });
+    await expect(navigation.getByRole("link")).toHaveCount(9);
+    await expect(navigation.locator('[aria-current="page"]')).toHaveText(String(year));
+    const navBox = (await navigation.boundingBox())!;
+    const gridBox = (await main.locator(".bento-grid").boundingBox())!;
+    expect(navBox.y + navBox.height).toBeLessThan(gridBox.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(500);
+    for (const medal of await main.locator(".wrapped-tags").all()) {
+      expect(await medal.locator("button.wrapped-tag").count()).toBeLessThanOrEqual(3);
+    }
+    const stats = main.locator("button.wrapped-stat");
+    if (await stats.count()) {
+      await stats.first().click();
+      await expect(main.locator(`[id="${await stats.first().getAttribute("commandfor")}"]`)).toBeVisible();
+    }
+  });
+}
+
 for (const width of [320, 500, 768, 1280]) {
   test(`single wrapped grid stays readable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -13,7 +86,9 @@ for (const width of [320, 500, 768, 1280]) {
       await expect(tags).toBeVisible();
       await expect(tags.getByRole("heading")).toContainText(`${medal} topic`);
       expect(await tags.getByRole("listitem").count()).toBeGreaterThan(0);
-      for (const tag of await tags.getByRole("listitem").all()) await expect(tag).toHaveText(/^#/);
+      const topics = tags.locator("button.wrapped-tag");
+      expect(await topics.count()).toBeLessThanOrEqual(3);
+      for (const topic of await topics.all()) await expect(topic).toHaveText(/^#/);
     }
     await expect(main).not.toContainText("Distinct content items");
     for (const button of await main.locator("button.wrapped-tag").all()) {
@@ -106,6 +181,12 @@ for (const width of [320, 500, 768, 1280]) {
       await expect(caption.locator(".wrapped-caption-context")).toHaveCSS("color", titleColor);
     }
     await expect(main.locator(".wrapped-year")).toBeVisible();
+    const yearNavigation = main.getByRole("navigation", { name: "Wrapped years" });
+    await expect(yearNavigation.locator('[aria-current="page"]')).toHaveText("2026");
+    await yearNavigation.getByRole("link", { name: "2024", exact: true }).click();
+    await expect(page).toHaveURL(/\/wrapped\/2024\/$/);
+    await expect(page.getByRole("navigation", { name: "Wrapped years" }).locator('[aria-current="page"]')).toHaveText("2024");
+    await page.goBack();
     await domain.locator(".wrapped-title-link").click();
     await expect(page).toHaveURL(/\/talks\/#drp4lc$/);
     await expect(page.locator("#drp4lc")).toBeInViewport();

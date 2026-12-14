@@ -1,0 +1,48 @@
+@layer argh.blocks {
+    .looking-back {
+        padding: var(--space-4xl);
+        background: var(--color-background-muted);
+        border: var(--border-width) solid var(--color-border-strong);
+    }
+
+    .looking-back-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-4xl);
+        margin-bottom: var(--space-2xl);
+    }
+
+    .looking-back-heading h3,
+    .looking-back-heading p {
+        margin: 0;
+    }
+
+    .looking-back-heading p {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-5xl);
+    }
+
+    .looking-back-years {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2xl);
+    }
+
+    @media (max-width: 700px) {
+        .looking-back-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+    }
+
+    @container style(--viewport: narrow) {
+        .looking-back-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+    }
+}

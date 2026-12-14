@@ -14,7 +14,7 @@
         margin-bottom: var(--space-2xl);
     }
 
-    .upcoming-collection-heading h2 {
+    .upcoming-collection-heading :is(h2, h3) {
         margin: 0;
     }
 

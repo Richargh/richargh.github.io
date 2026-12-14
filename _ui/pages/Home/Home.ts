@@ -2,6 +2,7 @@ import {renderCalloutLink} from "../../blocks/CalloutLink/CalloutLink.ts";
 import {renderSummaryStats} from "../../blocks/CollectionStats/CollectionStats.ts";
 import {renderSecretEmailButton} from "../../blocks/SecretEmailButton/SecretEmailButton.ts";
 import {renderExampleCard} from "../../blocks/ExampleCard/ExampleCard.ts";
+import {renderLookingBack} from "../../blocks/LookingBack/LookingBack.ts";
 import {renderUpcomingCollection} from "../../blocks/UpcomingCollection/UpcomingCollection.ts";
 import {renderLayout} from "../../layouts/SiteLayout/SiteLayout.ts";
 import type {Article} from "../../../lib/articles.ts";
@@ -55,8 +56,9 @@ export async function renderHomePageDocument({ page, talks, articles, interviews
                       ${renderCalloutLink({ href: "/success-stories/", label: "Read customer success stories", utilities: ["button-compact", "button-muted"] })}
                     </div>
                     ${renderSummaryStats({ talks, articles, interviews })}
+                    ${renderUpcomingCollection({ talks, articles, interviews, headingLevel: 3 })}
+                    ${renderLookingBack()}
                   </section>
-                  ${renderUpcomingCollection({ talks, articles, interviews })}
                 </article>
             </main>`,
   });

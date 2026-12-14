@@ -3,6 +3,8 @@ import type { Post } from "./content.ts";
 import type { InterviewAppearance } from "./interviews.ts";
 import { talkAppearanceUrl, type Talk } from "./talks.ts";
 
+export const wrappedYears = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026] as const;
+
 export interface WrappedSources {
   talks: Talk[];
   articles: Article[];

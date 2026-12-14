@@ -1,6 +1,7 @@
 import { isStandalonePage, type Page, type Post } from "./content.ts";
 import {outputKeyForUrlPath} from "./output-compat.ts";
 import { talkAppearanceUrl, type Talk } from "./talks.ts";
+import { wrappedYears } from "./wrapped.ts";
 
 export interface RouteManifestEntry {
     urlPath: string;
@@ -94,18 +95,12 @@ export function buildRouteManifest(posts: Post[], pages: Page[], talks: Talk[] =
             kind: "page" as const,
             title: "Success stories"
         },
-        {
-            urlPath: "/wrapped/2025/",
-            outputKey: outputKeyForUrlPath("/wrapped/2025/"),
+        ...wrappedYears.map((year) => ({
+            urlPath: `/wrapped/${year}/`,
+            outputKey: outputKeyForUrlPath(`/wrapped/${year}/`),
             kind: "page" as const,
-            title: "2025 Wrapped"
-        },
-        {
-            urlPath: "/wrapped/2026/",
-            outputKey: outputKeyForUrlPath("/wrapped/2026/"),
-            kind: "page" as const,
-            title: "2026 Wrapped"
-        },
+            title: `${year} Wrapped`
+        })),
         {
             urlPath: "/styles/",
             outputKey: outputKeyForUrlPath("/styles/"),

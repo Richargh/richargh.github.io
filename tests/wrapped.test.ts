@@ -6,7 +6,7 @@ import { loadAllPosts } from "../lib/content.ts";
 import { loadInterviews } from "../lib/interviews.ts";
 import { buildRouteManifest } from "../lib/route-manifest.ts";
 import { loadTalks, parseTalks } from "../lib/talks.ts";
-import { collectWrappedEntries, collectWrappedTags, type WrappedSources } from "../lib/wrapped.ts";
+import { collectWrappedEntries, collectWrappedTags, wrappedYears, type WrappedSources } from "../lib/wrapped.ts";
 
 const empty: WrappedSources = { talks: [], articles: [], posts: [], interviews: [] };
 
@@ -72,7 +72,13 @@ test("wrapped uses one grid, omits zero counts, and links titles to their collec
   const main = html.split('<main class="wrapped-page">')[1].split('</main>')[0];
   assert.match(main, /Code &lt;&amp;&gt; ideas/);
   assert.equal((main.match(/class="bento bento-grid"/g) ?? []).length, 1);
-  assert.equal((main.match(/<a /g) ?? []).length, 3);
+  assert.equal((main.split('</nav>')[1].match(/<a /g) ?? []).length, 3);
+  const navigation = main.split('</nav>')[0];
+  assert.match(navigation, /aria-label="Wrapped years"/);
+  assert.equal((navigation.match(/<a /g) ?? []).length, wrappedYears.length);
+  assert.equal((navigation.match(/aria-current="page"/g) ?? []).length, 1);
+  assert.match(navigation, /href="\/wrapped\/2026\/" aria-current="page">2026/);
+  assert.doesNotMatch(navigation, /bento/);
   assert.match(main, /class="wrapped-title-link" href="\/talks\/#sample"/);
   assert.match(main, /class="wrapped-title-link" href="\/articles\/#series"/);
   assert.match(main, /<a class="thumbnail-play" href="https:\/\/example.com\/video"/);
@@ -109,7 +115,11 @@ test("wrapped ranks tags across content types without inflating repeated appeara
   assert.doesNotMatch(gold + silver + bronze, /Tie between|content items?|Distinct content items/);
   assert.match(silver, /#Article/);
   assert.match(bronze, /#Post &lt;&amp;&gt;/);
-  assert.equal((bronze.split('</ul>')[0].match(/<li>/g) ?? []).length, 4);
+  const bronzeList = bronze.split('</ul>')[0];
+  assert.equal((bronzeList.match(/class="wrapped-tag"/g) ?? []).length, 3);
+  assert.match(bronzeList, /aria-label="More topics">…/);
+  assert.doesNotMatch(bronzeList, /#Talk/);
+  assert.doesNotMatch(gold.split('</ul>')[0], /More topics/);
   const topicId = gold.match(/commandfor="([^"]+)"/)![1];
   const topicDetails = gold.split(`id="${topicId}"`)[1];
   assert.equal((topicDetails.match(/<li>/g) ?? []).length, 4);
@@ -206,6 +216,24 @@ test("2025 wrapped uses only its own year and is included in the route manifest"
   assert.match(html, /<h1>2025<span>Wrapped<\/span><\/h1>/);
   assert.match(html, /rel="canonical" href="https:\/\/richargh.de\/wrapped\/2025\/"/);
   assert.ok(buildRouteManifest([], []).some((entry) => entry.urlPath === "/wrapped/2025/"));
+});
+
+test("2018–2024 wrapped routes render their own year and appear in the manifest", async () => {
+  const [talks, articles, posts, interviews] = await Promise.all([
+    loadTalks(), loadArticles(), loadAllPosts({ buildDate: "2026-12-31", warn: () => {} }), loadInterviews(),
+  ]);
+  const sources = { talks, articles, posts, interviews };
+  const manifest = buildRouteManifest([], []);
+  for (const year of wrappedYears.filter((year) => year < 2025)) {
+    const { render } = await import(`../routes/wrapped/${year}/index.server.ts`);
+    const html = await render();
+    assert.match(html, new RegExp(`<h1>${year}<span>Wrapped</span></h1>`));
+    assert.ok(html.includes(`rel="canonical" href="https://richargh.de/wrapped/${year}/"`));
+    const entries = collectWrappedEntries(year, sources, "2026-12-31");
+    assert.ok(entries.every((entry) => entry.date.startsWith(`${year}-`)));
+    assert.ok(manifest.some((entry) => entry.urlPath === `/wrapped/${year}/` && entry.outputKey === `wrapped/${year}/index.html`));
+    if (!entries.length) assert.match(html, /Nothing published yet/);
+  }
 });
 
 test("multiple recording tiles show Also at only once per talk", async () => {

@@ -1,4 +1,5 @@
 import { renderCalloutLink } from "../../blocks/CalloutLink/CalloutLink.ts";
+import { renderLookingBack } from "../../blocks/LookingBack/LookingBack.ts";
 import { renderLayout } from "../../layouts/SiteLayout/SiteLayout.ts";
 import { site } from "../../../lib/config.ts";
 import type { Page } from "../../../lib/content.ts";
@@ -39,5 +40,6 @@ ${renderCalloutLink({ href: "/talks/", label: "Watch talks", utilities: ["button
 ${renderCalloutLink({ href: "/articles/", label: "Read articles", utilities: ["button-compact", "button-muted"] })}
 ${renderCalloutLink({ href: "/interviews/", label: "Hear interviews", utilities: ["button-compact", "button-muted"] })}
 </div>
+${renderLookingBack()}
 </section>`;
 }

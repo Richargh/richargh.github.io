@@ -1,5 +1,5 @@
 import { escapeHtml } from "../../../lib/html.ts";
-import { collectWrappedEntries, collectWrappedItems, collectWrappedTags, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
+import { collectWrappedEntries, collectWrappedItems, collectWrappedTags, wrappedYears, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
 import { renderAssetImage } from "../../blocks/AssetImage/AssetImage.ts";
 import { renderBento } from "../../blocks/Bento/Bento.ts";
 import { renderStatsPopover } from "../../blocks/CollectionStats/CollectionStats.ts";
@@ -54,6 +54,9 @@ export function renderWrappedDocument(year: number, sources: WrappedSources, asO
     description: `Richard Groß's ${year} in talks, articles, blog posts, and interviews.`,
     showBackToHome: true,
     content: `<main class="wrapped-page">
+      <nav class="wrapped-years" aria-label="Wrapped years">
+        <ol>${wrappedYears.map((item) => `<li><a href="/wrapped/${item}/"${item === year ? ' aria-current="page"' : ""}>${item}</a></li>`).join("")}</ol>
+      </nav>
       ${renderBento({ cells: [
         { html: `<div class="wrapped-year"><h1>${year}<span>Wrapped</span></h1><p>Richard Groß</p></div>` },
         ...(counts.length ? [{ html: renderStats(counts, "The year in numbers", year) }] : []),
@@ -109,11 +112,12 @@ function renderTagMedals(tags: { tag: string; count: number }[], entries: Wrappe
   return counts.map((count, index) => {
     const medal = medals[index];
     const winners = tags.filter((tag) => tag.count === count);
+    const visibleWinners = winners.slice(0, 3);
     const label = `${medal.name} topic${winners.length > 1 ? "s" : ""}`;
     return { html: `<section class="wrapped-tags wrapped-tags-${medal.name.toLowerCase()}" aria-label="${label}">
       <h2><span aria-hidden="true">${medal.icon}</span> ${label}</h2>
-      <ul class="wrapped-tag-list">${winners.map(({ tag }) => `<li><button class="wrapped-tag" type="button" command="toggle-popover" commandfor="${popoverId(tag)}" aria-label="Show content tagged #${escapeHtml(tag)}">#${escapeHtml(tag)}</button></li>`).join("")}</ul>
-      ${winners.map(({ tag, count }) => renderStatsPopover(popoverId(tag), {
+      <ul class="wrapped-tag-list">${visibleWinners.map(({ tag }) => `<li><button class="wrapped-tag" type="button" command="toggle-popover" commandfor="${popoverId(tag)}" aria-label="Show content tagged #${escapeHtml(tag)}">#${escapeHtml(tag)}</button></li>`).join("")}${winners.length > 3 ? '<li class="wrapped-tags-more" aria-label="More topics">…</li>' : ""}</ul>
+      ${visibleWinners.map(({ tag, count }) => renderStatsPopover(popoverId(tag), {
         value: count, label: `items tagged #${tag}`,
         entries: items.filter((entry) => entry.tags.includes(tag)).map((entry) => `${entry.title} — ${entry.context}, ${entry.date}`),
       })).join("")}

@@ -102,6 +102,15 @@
         padding-block: var(--space-2xl);
     }
 
+    .home-collections > .upcoming-collection,
+    .home-collections > .looking-back {
+        grid-column: 1 / -1;
+    }
+
+    .home-collections > .upcoming-collection {
+        margin-bottom: 0;
+    }
+
     .home-collections .collection-stats {
         margin: 0;
         justify-content: end;

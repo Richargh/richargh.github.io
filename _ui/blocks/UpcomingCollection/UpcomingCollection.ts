@@ -7,10 +7,12 @@ export interface UpcomingCollectionOptions {
   talks: Talk[];
   articles: Article[];
   interviews: InterviewAppearance[];
+  headingLevel?: 2 | 3;
 }
 
-export function renderUpcomingCollection({ talks, articles, interviews }: UpcomingCollectionOptions): string {
+export function renderUpcomingCollection({ talks, articles, interviews, headingLevel }: UpcomingCollectionOptions): string {
   return renderUpcomingSection({
+    headingLevel,
     description: "Next chances to catch new talks, articles, and interviews.",
     items: [
       ...upcomingTalks(talks).map((appearance) => ({ date: appearance.date, html: renderUpcomingTalk(appearance) })),
@@ -41,12 +43,12 @@ export function renderUpcomingInterviews(interviews: InterviewAppearance[]): str
   });
 }
 
-function renderUpcomingSection({ description, items }: { description: string; items: { date: string; html: string }[] }): string {
+function renderUpcomingSection({ description, items, headingLevel = 2 }: { description: string; items: { date: string; html: string }[]; headingLevel?: 2 | 3 }): string {
   const sortedItems = items.toSorted(compareByDateAscending).map((item) => item.html).join("\n");
   if (!sortedItems) return "";
   return `<section class="upcoming-collection" id="upcoming" aria-labelledby="upcoming-heading">
 <div class="upcoming-collection-heading">
-<h2 id="upcoming-heading">Upcoming</h2>
+<h${headingLevel} id="upcoming-heading">Upcoming</h${headingLevel}>
 <p>${escapeHtml(description)}</p>
 </div>
 <ul class="upcoming-collection-list">
