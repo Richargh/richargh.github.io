@@ -77,8 +77,8 @@ test("wrapped uses one grid, omits zero counts, and links titles to their collec
   assert.match(main, /class="wrapped-title-link" href="\/articles\/#series"/);
   assert.match(main, /<a class="thumbnail-play" href="https:\/\/example.com\/video"/);
   assert.doesNotMatch(main, /interviews|cities|Old event|Next event|Announced event|wrapped-tags|example.com\/en|example.com\/de/);
-  assert.match(main, /<dt>talks held<\/dt><dd>1<\/dd>/);
-  assert.match(main, /<dt>articles published<\/dt><dd>2<\/dd>/);
+  assert.match(main, /<dt>talks held<\/dt><dd><button[^>]*>1<\/button><\/dd>/);
+  assert.match(main, /<dt>articles published<\/dt><dd><button[^>]*>2<\/button><\/dd>/);
   assert.match(main, /Magazine · EN \/ DE/);
   assert.match(renderWrappedDocument(2026, empty), /Nothing published yet/);
 });
@@ -109,7 +109,14 @@ test("wrapped ranks tags across content types without inflating repeated appeara
   assert.doesNotMatch(gold + silver + bronze, /Tie between|content items?|Distinct content items/);
   assert.match(silver, /#Article/);
   assert.match(bronze, /#Post &lt;&amp;&gt;/);
-  assert.equal((bronze.match(/<li>/g) ?? []).length, 4);
+  assert.equal((bronze.split('</ul>')[0].match(/<li>/g) ?? []).length, 4);
+  const topicId = gold.match(/commandfor="([^"]+)"/)![1];
+  const topicDetails = gold.split(`id="${topicId}"`)[1];
+  assert.equal((topicDetails.match(/<li>/g) ?? []).length, 4);
+  assert.deepEqual([...topicDetails.matchAll(/2026-\d{2}-\d{2}/g)].map(([date]) => date), [
+    "2026-07-01", "2026-04-01", "2026-03-01", "2026-02-01",
+  ]);
+  assert.doesNotMatch(topicDetails, /Future|Old event|2025-|2027-/);
   assert.doesNotMatch(gold + silver + bronze, /Future only|Old only|Distinct content items/);
   assert.doesNotMatch(renderWrappedDocument(2026, empty), /class="wrapped-tags/);
 });
@@ -124,6 +131,35 @@ test("wrapped tag counts treat article series parts as a single source item", ()
   const html = renderWrappedDocument(2026, { ...empty, articles: published }, "2026-12-31");
   assert.match(html, /aria-label="Gold topic"/);
   assert.doesNotMatch(html, /aria-label="Silver topics?"|aria-label="Bronze topics?"/);
+});
+
+test("article and blog post popovers list newest dates first", () => {
+  const post = { sourcePath: "test", slug: "test", comments: false, html: "", urlPath: "/posts/test", tags: [], excerpt: "" };
+  const html = renderWrappedDocument(2026, { ...empty, articles, posts: [
+    { ...post, title: "Alphabetically first", date: "2026-01-01" },
+    { ...post, urlPath: "/posts/newer", title: "Z comes last", date: "2026-08-01" },
+  ] }, "2026-12-31");
+  for (const [kind, dates] of [
+    ["articles", ["2026-07-01", "2026-06-01"]],
+    ["posts", ["2026-08-01", "2026-01-01"]],
+  ] as const) {
+    const details = html.split(`id="wrapped-2026-${kind}"`)[1].split('</div>')[0];
+    assert.deepEqual([...details.matchAll(/2026-\d{2}-\d{2}/g)].map(([date]) => date), dates);
+  }
+});
+
+test("wrapped conferences are ordered by their most recent appearance", () => {
+  const appearance = talks[0].appearances[1];
+  const sources = { ...empty, talks: [{ ...talks[0], appearances: [
+    { ...appearance, conference: "Alpha conference", date: "2026-01-01" },
+    { ...appearance, conference: "Zebra conference", date: "2026-04-01" },
+    { ...appearance, conference: "Alpha conference", date: "2026-03-01" },
+  ] }] };
+  const html = renderWrappedDocument(2026, sources, "2026-12-31");
+  const details = html.split('id="wrapped-2026-conferences"')[1].split('</div>')[0];
+  assert.deepEqual([...details.matchAll(/<li>(.*?)<\/li>/g)].map(([, item]) => item), [
+    "Zebra conference — 1×", "Alpha conference — 2×",
+  ]);
 });
 
 test("long titles widen icon-only talk cells without making them taller", () => {

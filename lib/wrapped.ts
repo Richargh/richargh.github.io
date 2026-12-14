@@ -23,6 +23,7 @@ export interface WrappedEntry {
   logoUrl?: string;
   videoUrl?: string;
   conference?: string;
+  meetup?: boolean;
   city?: string;
   talkId?: string;
   interviewId?: string;
@@ -33,13 +34,17 @@ export interface WrappedEntry {
   upcoming: boolean;
 }
 
+/** One entry per source item, using its latest appearance, series part, or edition. */
+export function collectWrappedItems(entries: WrappedEntry[]): WrappedEntry[] {
+  return [...new Map(entries.toSorted((a, b) => a.date.localeCompare(b.date)).map((entry) => [
+    JSON.stringify([entry.kind, entry.talkId ?? entry.articleId ?? entry.interviewId ?? entry.href]), entry,
+  ])).values()].toSorted((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+}
+
 /** Count each source item once, regardless of appearances, series parts, or language editions. */
 export function collectWrappedTags(entries: WrappedEntry[]): { tag: string; count: number }[] {
-  const items = new Map(entries.map((entry) => [
-    JSON.stringify([entry.kind, entry.talkId ?? entry.articleId ?? entry.interviewId ?? entry.href]), entry,
-  ]));
   const counts = new Map<string, number>();
-  for (const entry of items.values()) {
+  for (const entry of collectWrappedItems(entries)) {
     for (const tag of new Set(entry.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
   return [...counts].map(([tag, count]) => ({ tag, count }))
@@ -55,7 +60,7 @@ export function collectWrappedEntries(year: number, sources: WrappedSources, asO
         kind: "talks", talkId: talk.id, title: appearance.title, tags: talk.tags, date: appearance.date,
         href: talkAppearanceUrl(appearance), context: [appearance.conference, appearance.city].filter(Boolean).join(" · "),
         thumbnail: appearance.thumbnail, logoUrl: appearance.logoUrl, videoUrl: appearance.videoUrl,
-        conference: appearance.conference, city: appearance.city,
+        conference: appearance.conference, meetup: appearance.meetup, city: appearance.city,
         upcoming: appearance.upcoming === true || appearance.upcomingSince !== undefined,
       });
     }

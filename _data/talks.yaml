@@ -296,6 +296,7 @@
       thumbnail: /assets/img/thumbnails/java-dest-enc-2026-10-05-wcghmWdu-HY.avif
     - id: 2026-04-22
       conference: ObjektForum Frankfurt
+      meetup: true
       location: in-person
       city: Frankfurt
       country: Germany
@@ -317,6 +318,7 @@
       slideUrl: https://speakerdeck.com/richargh/destructoring-ist-die-zukunft-von-javas-encapsulation-v1-at-javaland-2026
     - id: 2026-01-22
       conference: JUG Darmstadt
+      meetup: true
       location: in-person
       city: Darmstadt
       country: Germany
@@ -383,6 +385,7 @@
       slideUrl: https://speakerdeck.com/richargh/domain-re-discovery-patterns-for-legacy-code-v3-dot-2-at-oop-2026
     - id: 2026-01-22
       conference: JUG Darmstadt
+      meetup: true
       location: in-person
       city: Darmstadt
       country: Germany
@@ -580,6 +583,7 @@
   appearances:
     - id: 2026-09-09
       conference: JUG Darmstadt
+      meetup: true
       location: in-person
       city: Darmstadt
       country: Germany

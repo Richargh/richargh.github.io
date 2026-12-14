@@ -16,6 +16,33 @@ for (const width of [320, 500, 768, 1280]) {
       for (const tag of await tags.getByRole("listitem").all()) await expect(tag).toHaveText(/^#/);
     }
     await expect(main).not.toContainText("Distinct content items");
+    for (const button of await main.locator("button.wrapped-tag").all()) {
+      const popover = main.locator(`[id="${await button.getAttribute("commandfor")}"]`);
+      await expect(popover).toBeHidden();
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect(popover).toBeVisible();
+      await expect(popover.getByRole("heading")).toContainText((await button.textContent())!);
+      expect(await popover.getByRole("listitem").count()).toBeGreaterThan(0);
+      await page.keyboard.press("Escape");
+      await expect(popover).toBeHidden();
+    }
+    for (const button of await main.locator("button.wrapped-stat").all()) {
+      const id = await button.getAttribute("commandfor");
+      const popover = main.locator(`[id="${id}"]`);
+      await expect(popover).toBeHidden();
+      await button.click();
+      await expect(popover).toBeVisible();
+      await expect(popover.getByRole("listitem")).toHaveCount(Number(await button.textContent()));
+      await expect(popover).not.toContainText("2025-");
+      await page.keyboard.press("Escape");
+      await expect(popover).toBeHidden();
+    }
+    const firstStat = main.locator("button.wrapped-stat").first();
+    await firstStat.focus();
+    await page.keyboard.press("Enter");
+    await expect(main.locator(`#${await firstStat.getAttribute("commandfor")}`)).toBeVisible();
+    await page.keyboard.press("Escape");
     const playLinks = main.locator("a.thumbnail-play");
     expect(await playLinks.count()).toBeGreaterThan(0);
     for (const link of await playLinks.all()) await expect(link).toHaveAccessibleName(/^Watch /);

@@ -33,6 +33,7 @@ export interface TalkAppearance {
   talkTitle: string;
   title: string;
   conference: string;
+  meetup?: boolean;
   location: TalkLocation;
   city?: string;
   country?: string;
@@ -62,6 +63,7 @@ const appearanceFields = new Set([
   "feedbackUrl",
   "title",
   "conference",
+  "meetup",
   "location",
   "city",
   "country",
@@ -190,6 +192,7 @@ function normalizeAppearance(entry: unknown, sourcePath: string, location: strin
   assignOptionalString(appearance, "variant", object.variant, `${location}.variant`);
   assignOptionalString(appearance, "language", object.language, `${location}.language`);
   assignOptionalNumber(appearance, "durationMinutes", object.durationMinutes, `${location}.durationMinutes`);
+  assignOptionalBoolean(appearance, "meetup", object.meetup, `${location}.meetup`);
   assignOptionalBoolean(appearance, "upcoming", object.upcoming, `${location}.upcoming`);
   assignOptionalIsoDate(appearance, "upcomingSince", object.upcomingSince, `${location}.upcomingSince`);
   if (appearance.upcomingSince !== undefined) appearance.upcoming = true;
@@ -326,7 +329,7 @@ function assignOptionalNumber<T extends keyof Pick<TalkAppearance, "talkVersion"
   appearance[field] = value;
 }
 
-function assignOptionalBoolean<T extends keyof Pick<TalkAppearance, "upcoming">>(
+function assignOptionalBoolean<T extends keyof Pick<TalkAppearance, "upcoming" | "meetup">>(
   appearance: TalkAppearance,
   field: T,
   value: unknown,

@@ -1,7 +1,8 @@
 import { escapeHtml } from "../../../lib/html.ts";
-import { collectWrappedEntries, collectWrappedTags, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
+import { collectWrappedEntries, collectWrappedItems, collectWrappedTags, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
 import { renderAssetImage } from "../../blocks/AssetImage/AssetImage.ts";
 import { renderBento } from "../../blocks/Bento/Bento.ts";
+import { renderStatsPopover } from "../../blocks/CollectionStats/CollectionStats.ts";
 import { blogIcon } from "../../blocks/Header/Header.ts";
 import { renderThumbnail } from "../../blocks/Thumbnail/Thumbnail.ts";
 import { renderLayout } from "../../layouts/SiteLayout/SiteLayout.ts";
@@ -34,11 +35,19 @@ export function renderWrappedDocument(year: number, sources: WrappedSources, asO
     }
     return [{ html: renderEntry(entry), prominent: priority(group) > 0 }];
   });
-  const counts = (Object.keys(labels) as WrappedKind[]).map((kind) => ({ label: labels[kind], count: entries.filter((entry) => entry.kind === kind).length })).filter(({ count }) => count > 0);
+  const counts = (Object.keys(labels) as WrappedKind[]).map((kind) => {
+    const counted = entries.filter((entry) => entry.kind === kind);
+    return { id: kind, label: labels[kind], count: counted.length,
+      entries: counted.toSorted((a, b) => kind === "talks" || kind === "articles" || kind === "posts"
+        ? b.date.localeCompare(a.date) || a.title.localeCompare(b.title)
+        : a.title.localeCompare(b.title) || a.date.localeCompare(b.date))
+        .map((entry) => `${entry.title} — ${entry.context}, ${entry.date}`) };
+  }).filter(({ count }) => count > 0);
   const talks = entries.filter((entry) => entry.kind === "talks");
   const reach = [
-    { label: "conferences", count: new Set(talks.map((entry) => entry.conference).filter(Boolean)).size },
-    { label: "cities", count: new Set(talks.map((entry) => entry.city).filter(Boolean)).size },
+    groupedStat("conferences", talks.filter((entry) => !entry.meetup)
+      .toSorted((a, b) => b.date.localeCompare(a.date)).map((entry) => entry.conference), true),
+    groupedStat("cities", talks.map((entry) => entry.city)),
   ].filter(({ count }) => count > 0);
   return renderLayout({
     title: `${year} Wrapped`, urlPath: `/wrapped/${year}/`,
@@ -47,10 +56,10 @@ export function renderWrappedDocument(year: number, sources: WrappedSources, asO
     content: `<main class="wrapped-page">
       ${renderBento({ cells: [
         { html: `<div class="wrapped-year"><h1>${year}<span>Wrapped</span></h1><p>Richard Groß</p></div>` },
-        ...(counts.length ? [{ html: renderStats(counts, "The year in numbers") }] : []),
-        ...renderTagMedals(tags),
+        ...(counts.length ? [{ html: renderStats(counts, "The year in numbers", year) }] : []),
+        ...renderTagMedals(tags, entries, year),
         ...cells.filter((cell) => cell.prominent),
-        ...(reach.length ? [{ html: renderStats(reach, "On the road") }] : []),
+        ...(reach.length ? [{ html: renderStats(reach, "On the road", year) }] : []),
         ...cells.filter((cell) => !cell.prominent),
       ] })}
       ${entries.length ? "" : '<p class="wrapped-empty">Nothing published yet. Check back for talks, articles, and more.</p>'}
@@ -66,11 +75,33 @@ function newestDate(entries: WrappedEntry[]): string {
   return entries.map((entry) => entry.date).sort().at(-1)!;
 }
 
-function renderStats(stats: { label: string; count: number }[], label: string): string {
-  return `<div class="wrapped-stats" role="group" aria-label="${label}"><dl>${stats.map((stat) => `<div><dt>${stat.label}</dt><dd>${stat.count}</dd></div>`).join("")}</dl></div>`;
+interface WrappedStat {
+  id: string;
+  label: string;
+  count: number;
+  entries: string[];
 }
 
-function renderTagMedals(tags: { tag: string; count: number }[]): { html: string }[] {
+function groupedStat(label: string, values: (string | undefined)[], preserveOrder = false): WrappedStat {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return { id: label, label, count: counts.size,
+    entries: (preserveOrder ? [...counts] : [...counts].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])))
+      .map(([name, count]) => `${name} — ${count}×`) };
+}
+
+function renderStats(stats: WrappedStat[], label: string, year: number): string {
+  const popoverId = (stat: WrappedStat) => `wrapped-${year}-${stat.id}`;
+  return `<div class="wrapped-stats" role="group" aria-label="${label}"><dl>${stats.map((stat) => `<div><dt>${stat.label}</dt><dd><button class="wrapped-stat" type="button" command="toggle-popover" commandfor="${popoverId(stat)}" aria-label="Show counted ${stat.label}">${stat.count}</button></dd></div>`).join("")}</dl>
+    ${stats.map((stat) => renderStatsPopover(popoverId(stat), { ...stat, value: stat.count })).join("")}
+  </div>`;
+}
+
+function renderTagMedals(tags: { tag: string; count: number }[], entries: WrappedEntry[], year: number): { html: string }[] {
+  const items = collectWrappedItems(entries);
+  const popoverId = (tag: string) => `wrapped-${year}-topic-${tags.findIndex((item) => item.tag === tag)}`;
   const counts = [...new Set(tags.map(({ count }) => count))].slice(0, 3);
   const medals = [
     { name: "Gold", icon: "🥇" }, { name: "Silver", icon: "🥈" }, { name: "Bronze", icon: "🥉" },
@@ -81,7 +112,11 @@ function renderTagMedals(tags: { tag: string; count: number }[]): { html: string
     const label = `${medal.name} topic${winners.length > 1 ? "s" : ""}`;
     return { html: `<section class="wrapped-tags wrapped-tags-${medal.name.toLowerCase()}" aria-label="${label}">
       <h2><span aria-hidden="true">${medal.icon}</span> ${label}</h2>
-      <ul>${winners.map(({ tag }) => `<li>#${escapeHtml(tag)}</li>`).join("")}</ul>
+      <ul class="wrapped-tag-list">${winners.map(({ tag }) => `<li><button class="wrapped-tag" type="button" command="toggle-popover" commandfor="${popoverId(tag)}" aria-label="Show content tagged #${escapeHtml(tag)}">#${escapeHtml(tag)}</button></li>`).join("")}</ul>
+      ${winners.map(({ tag, count }) => renderStatsPopover(popoverId(tag), {
+        value: count, label: `items tagged #${tag}`,
+        entries: items.filter((entry) => entry.tags.includes(tag)).map((entry) => `${entry.title} — ${entry.context}, ${entry.date}`),
+      })).join("")}
     </section>` };
   });
 }

@@ -36,13 +36,15 @@ export function renderSummaryStats(data: CollectionStatsData): string {
 export function renderTalkStats(talks: Talk[]): string {
   const appearances = flattenTalkAppearances(talks);
   const topics = countValues(appearances, (appearance) => appearance.talkTitle);
-  const conferences = countValues(appearances, (appearance) => appearance.conference);
+  const conferences = countValues(appearances.filter((appearance) => !appearance.meetup), (appearance) => appearance.conference);
+  const meetups = countValues(appearances.filter((appearance) => appearance.meetup), (appearance) => appearance.conference);
   const cities = countValues(appearances, formatCityCountry);
   const countries = countValues(appearances, (appearance) => appearance.country);
   return renderStatsSummary("talks", [
     stat("talks", appearances.length, "talks", appearances.toSorted(compareTalkAppearancesByName).map(formatTalkAppearance)),
     stat("topics", topics.length, "topics", topics.map(formatCountedEntry)),
     stat("conferences", conferences.length, "conferences", conferences.map(formatCountedEntry)),
+    stat("meetups", meetups.length, "meetups", meetups.map(formatCountedEntry)),
     stat("cities", cities.length, "cities", cities.map(formatCountedEntry)),
     stat("countries", countries.length, "countries", countries.map(formatCountedEntry)),
   ]);
@@ -106,13 +108,17 @@ function renderMetric(scope: string, item: StatItem): string {
   const popoverId = `collection-stats-${scope}-${item.id}`;
   return `<span class="collection-stats-item">
 <button class="collection-stat" type="button" command="toggle-popover" commandfor="${escapeHtml(popoverId)}" aria-label="Show counted ${escapeHtml(item.label)}"><strong>${escapeHtml(item.value.toLocaleString("en"))}</strong> ${escapeHtml(item.label)}</button>
-<div class="collection-stats-popover" id="${escapeHtml(popoverId)}" popover>
+${renderStatsPopover(popoverId, item)}
+</span>`;
+}
+
+export function renderStatsPopover(id: string, item: { value: number; label: string; entries: string[] }): string {
+  return `<div class="collection-stats-popover" id="${escapeHtml(id)}" popover>
 <h2>${escapeHtml(item.value.toLocaleString("en"))} ${escapeHtml(item.label)}</h2>
 <ol>
 ${item.entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("\n")}
 </ol>
-</div>
-</span>`;
+</div>`;
 }
 
 function formatTalkAppearance(appearance: TalkAppearance): string {
