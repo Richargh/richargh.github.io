@@ -8,6 +8,14 @@ for (const width of [320, 500, 768, 1280]) {
     await expect(main.getByRole("heading", { level: 1 })).toHaveText("2026Wrapped");
     await expect(main.locator(".bento")).toHaveCount(1);
     await expect(main.locator(".bento-grid > .bento-cell").first()).toBeVisible();
+    for (const medal of ["Gold", "Silver", "Bronze"]) {
+      const tags = main.getByRole("region", { name: new RegExp(`^${medal} topics?$`) });
+      await expect(tags).toBeVisible();
+      await expect(tags.getByRole("heading")).toContainText(`${medal} topic`);
+      expect(await tags.getByRole("listitem").count()).toBeGreaterThan(0);
+      for (const tag of await tags.getByRole("listitem").all()) await expect(tag).toHaveText(/^#/);
+    }
+    await expect(main).not.toContainText("Distinct content items");
     const playLinks = main.locator("a.thumbnail-play");
     expect(await playLinks.count()).toBeGreaterThan(0);
     for (const link of await playLinks.all()) await expect(link).toHaveAccessibleName(/^Watch /);

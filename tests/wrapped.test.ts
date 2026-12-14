@@ -6,7 +6,7 @@ import { loadAllPosts } from "../lib/content.ts";
 import { loadInterviews } from "../lib/interviews.ts";
 import { buildRouteManifest } from "../lib/route-manifest.ts";
 import { loadTalks, parseTalks } from "../lib/talks.ts";
-import { collectWrappedEntries, type WrappedSources } from "../lib/wrapped.ts";
+import { collectWrappedEntries, collectWrappedTags, type WrappedSources } from "../lib/wrapped.ts";
 
 const empty: WrappedSources = { talks: [], articles: [], posts: [], interviews: [] };
 
@@ -81,6 +81,49 @@ test("wrapped uses one grid, omits zero counts, and links titles to their collec
   assert.match(main, /<dt>articles published<\/dt><dd>2<\/dd>/);
   assert.match(main, /Magazine · EN \/ DE/);
   assert.match(renderWrappedDocument(2026, empty), /Nothing published yet/);
+});
+
+test("wrapped ranks tags across content types without inflating repeated appearances or editions", () => {
+  const sources: WrappedSources = {
+    talks: talks.map((talk) => ({ ...talk, tags: ["Shared", "Talk", "Shared"], appearances: [
+      ...talk.appearances, { ...talk.appearances[1], date: "2026-02-01" },
+    ] })),
+    articles: articles.map((article) => ({ ...article, tags: ["Shared", "Article"] })),
+    posts: [
+      { sourcePath: "test.adoc", slug: "test", comments: false, html: "", title: "A post", date: "2026-03-01", urlPath: "/posts/test", tags: ["Shared", "Post <&>"], excerpt: "" },
+      { sourcePath: "future.adoc", slug: "future", comments: false, html: "", title: "Future", date: "2026-12-01", urlPath: "/posts/future", tags: ["Future only"], excerpt: "" },
+      { sourcePath: "old.adoc", slug: "old", comments: false, html: "", title: "Old", date: "2025-03-01", urlPath: "/posts/old", tags: ["Old only"], excerpt: "" },
+    ],
+    interviews: [{ sourcePath: "test.yaml", id: "conversation", type: "podcast", title: "Conversation", date: "2026-04-01", url: "https://example.com/podcast", show: "A show", tags: ["Shared", "Article", "Interview", "Sixth"], links: [] }],
+  };
+  const entries = collectWrappedEntries(2026, sources, "2026-08-01");
+  assert.deepEqual(collectWrappedTags(entries), [
+    { tag: "Shared", count: 4 }, { tag: "Article", count: 2 }, { tag: "Interview", count: 1 },
+    { tag: "Post <&>", count: 1 }, { tag: "Sixth", count: 1 }, { tag: "Talk", count: 1 },
+  ]);
+  const html = renderWrappedDocument(2026, sources, "2026-08-01");
+  const gold = html.split('aria-label="Gold topic"')[1].split('</section>')[0];
+  const silver = html.split('aria-label="Silver topic"')[1].split('</section>')[0];
+  const bronze = html.split('aria-label="Bronze topics"')[1].split('</section>')[0];
+  assert.match(gold, /#Shared/);
+  assert.doesNotMatch(gold + silver + bronze, /Tie between|content items?|Distinct content items/);
+  assert.match(silver, /#Article/);
+  assert.match(bronze, /#Post &lt;&amp;&gt;/);
+  assert.equal((bronze.match(/<li>/g) ?? []).length, 4);
+  assert.doesNotMatch(gold + silver + bronze, /Future only|Old only|Distinct content items/);
+  assert.doesNotMatch(renderWrappedDocument(2026, empty), /class="wrapped-tags/);
+});
+
+test("wrapped tag counts treat article series parts as a single source item", () => {
+  const published = articles.map((article) => ({ ...article, tags: ["Series"], articles: article.articles.map((part) => ({
+    ...part, publications: part.publications.map((publication) => ({ ...publication, upcoming: false })),
+  })) }));
+  const entries = collectWrappedEntries(2026, { ...empty, articles: published }, "2026-12-31");
+  assert.equal(entries.length, 3);
+  assert.deepEqual(collectWrappedTags(entries), [{ tag: "Series", count: 1 }]);
+  const html = renderWrappedDocument(2026, { ...empty, articles: published }, "2026-12-31");
+  assert.match(html, /aria-label="Gold topic"/);
+  assert.doesNotMatch(html, /aria-label="Silver topics?"|aria-label="Bronze topics?"/);
 });
 
 test("long titles widen icon-only talk cells without making them taller", () => {

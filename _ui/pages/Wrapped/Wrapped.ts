@@ -1,5 +1,5 @@
 import { escapeHtml } from "../../../lib/html.ts";
-import { collectWrappedEntries, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
+import { collectWrappedEntries, collectWrappedTags, type WrappedEntry, type WrappedKind, type WrappedSources } from "../../../lib/wrapped.ts";
 import { renderAssetImage } from "../../blocks/AssetImage/AssetImage.ts";
 import { renderBento } from "../../blocks/Bento/Bento.ts";
 import { blogIcon } from "../../blocks/Header/Header.ts";
@@ -12,6 +12,7 @@ const labels: Record<WrappedKind, string> = {
 
 export function renderWrappedDocument(year: number, sources: WrappedSources, asOf?: string): string {
   const entries = collectWrappedEntries(year, sources, asOf);
+  const tags = collectWrappedTags(entries);
   const groups = new Map<string, WrappedEntry[]>();
   for (const entry of entries) {
     const key = `${entry.kind}:${entry.talkId ?? entry.articleId ?? entry.href}`;
@@ -47,6 +48,7 @@ export function renderWrappedDocument(year: number, sources: WrappedSources, asO
       ${renderBento({ cells: [
         { html: `<div class="wrapped-year"><h1>${year}<span>Wrapped</span></h1><p>Richard Groß</p></div>` },
         ...(counts.length ? [{ html: renderStats(counts, "The year in numbers") }] : []),
+        ...renderTagMedals(tags),
         ...cells.filter((cell) => cell.prominent),
         ...(reach.length ? [{ html: renderStats(reach, "On the road") }] : []),
         ...cells.filter((cell) => !cell.prominent),
@@ -66,6 +68,22 @@ function newestDate(entries: WrappedEntry[]): string {
 
 function renderStats(stats: { label: string; count: number }[], label: string): string {
   return `<div class="wrapped-stats" role="group" aria-label="${label}"><dl>${stats.map((stat) => `<div><dt>${stat.label}</dt><dd>${stat.count}</dd></div>`).join("")}</dl></div>`;
+}
+
+function renderTagMedals(tags: { tag: string; count: number }[]): { html: string }[] {
+  const counts = [...new Set(tags.map(({ count }) => count))].slice(0, 3);
+  const medals = [
+    { name: "Gold", icon: "🥇" }, { name: "Silver", icon: "🥈" }, { name: "Bronze", icon: "🥉" },
+  ];
+  return counts.map((count, index) => {
+    const medal = medals[index];
+    const winners = tags.filter((tag) => tag.count === count);
+    const label = `${medal.name} topic${winners.length > 1 ? "s" : ""}`;
+    return { html: `<section class="wrapped-tags wrapped-tags-${medal.name.toLowerCase()}" aria-label="${label}">
+      <h2><span aria-hidden="true">${medal.icon}</span> ${label}</h2>
+      <ul>${winners.map(({ tag }) => `<li>#${escapeHtml(tag)}</li>`).join("")}</ul>
+    </section>` };
+  });
 }
 
 function renderTalkCells(title: string, entries: WrappedEntry[]): { html: string; prominent: boolean; wide?: boolean }[] {

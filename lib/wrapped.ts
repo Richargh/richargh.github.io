@@ -15,6 +15,7 @@ export type WrappedKind = "talks" | "articles" | "posts" | "interviews";
 export interface WrappedEntry {
   kind: WrappedKind;
   title: string;
+  tags: string[];
   date: string;
   href: string;
   context: string;
@@ -32,13 +33,26 @@ export interface WrappedEntry {
   upcoming: boolean;
 }
 
+/** Count each source item once, regardless of appearances, series parts, or language editions. */
+export function collectWrappedTags(entries: WrappedEntry[]): { tag: string; count: number }[] {
+  const items = new Map(entries.map((entry) => [
+    JSON.stringify([entry.kind, entry.talkId ?? entry.articleId ?? entry.interviewId ?? entry.href]), entry,
+  ]));
+  const counts = new Map<string, number>();
+  for (const entry of items.values()) {
+    for (const tag of new Set(entry.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return [...counts].map(([tag, count]) => ({ tag, count }))
+    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
 export function collectWrappedEntries(year: number, sources: WrappedSources, asOf = new Date().toISOString().slice(0, 10)): WrappedEntry[] {
   const entries: WrappedEntry[] = [];
   const inYear = (date: string) => date.slice(0, 4) === String(year);
   for (const talk of sources.talks) {
     for (const appearance of talk.appearances.filter((item) => inYear(item.date))) {
       entries.push({
-        kind: "talks", talkId: talk.id, title: appearance.title, date: appearance.date,
+        kind: "talks", talkId: talk.id, title: appearance.title, tags: talk.tags, date: appearance.date,
         href: talkAppearanceUrl(appearance), context: [appearance.conference, appearance.city].filter(Boolean).join(" · "),
         thumbnail: appearance.thumbnail, logoUrl: appearance.logoUrl, videoUrl: appearance.videoUrl,
         conference: appearance.conference, city: appearance.city,
@@ -52,7 +66,7 @@ export function collectWrappedEntries(year: number, sources: WrappedSources, asO
         entries.push({
           articleId: article.id, part: part.part, subtitle: part.subtitle, language: publication.language,
           kind: "articles", title: [article.title, part.part ? `Part ${part.part}` : undefined, part.subtitle].filter(Boolean).join(" — "),
-          date: publication.date, href: publication.url ?? `/articles/#${articlePartAnchor(part)}`,
+          tags: article.tags, date: publication.date, href: publication.url ?? `/articles/#${articlePartAnchor(part)}`,
           context: [publication.publisher, publication.issue, publication.language?.toUpperCase()].filter(Boolean).join(" · "),
           thumbnail: article.thumbnail, upcoming: publication.upcoming === true || part.upcoming === true,
         });
@@ -60,10 +74,10 @@ export function collectWrappedEntries(year: number, sources: WrappedSources, asO
     }
   }
   for (const post of sources.posts.filter((item) => inYear(item.date))) {
-    entries.push({ kind: "posts", title: post.title, date: post.date, href: post.urlPath, context: "Blog post", upcoming: false });
+    entries.push({ kind: "posts", title: post.title, tags: post.tags, date: post.date, href: post.urlPath, context: "Blog post", upcoming: false });
   }
   for (const interview of sources.interviews.filter((item) => inYear(item.date))) {
-    entries.push({ kind: "interviews", interviewId: interview.id, title: interview.title, date: interview.date, href: interview.url,
+    entries.push({ kind: "interviews", interviewId: interview.id, title: interview.title, tags: interview.tags, date: interview.date, href: interview.url,
       context: interview.show, thumbnail: interview.thumbnail, upcoming: false,
       videoUrl: interview.links.find((link) => link.label.toLowerCase() === "video")?.url
         ?? (interview.type === "video" || interview.type === "stream" ? interview.url : undefined),
