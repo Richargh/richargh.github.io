@@ -154,6 +154,39 @@ status: ongoing
 * Thomson Reuters sued now-defunct AI startup ROSS Intelligence in 2020, claiming ROSS took headnotes — short descriptions of important legal issues that appear before judicial opinions — from its Westlaw database, using a third party called LegalEase Solutions to gain access after Westlaw refused ROSS access.
 * Thomson Reuters sued now-defunct AI startup ROSS Intelligence in 2020, claiming ROSS took headnotes — short descriptions of important legal issues that appear before judicial opinions — from its Westlaw database, using a third party called LegalEase Solutions to gain access after Westlaw refused ROSS access.
 
+// [#mythos-launch-linux]
+// == 2026-09-29 link:https://www.youtube.com/watch?v=NnV_cWeoo5Q[Kernel Recipes 2026 - Security in the LLM age]
+//
+// Presenter: Greg Kroah-Hartman (prominent Linux Kernel Developer)
+// See also <<mythos-launch-curl>>
+//
+// * Mythos "found" 79 vulnerabilities in Linux!
+// ** [except the tarbal actually had 82 entries]
+// ** [these entries break down to 10 "real" bugfixes]
+// ** 24 – not detail at all "something crashed" -> Greg says "Literally nothing. Something crashed. No report, something crashed, the VM died. No help at all."
+// ** 14 – not a bug at all -> Greg says "I don’t know why they documented it. It wasn’t even a bug. Nothing happened at all. "
+// ** 03 – totally made up data -> Greg says "completely made up"
+// ** 15 – already fixed in latest release [re-report of existing bug fixes] -> Greg says "If you say, “give me a bug,” it’ll work really, really hard to give you a bug. So hard it’ll go out and read our mailing list and report bugs that other people have found and fixed."
+// *** 11 – by others
+// *** 4 – by Anthropic
+// ** 24 – actual bugs
+// *** 6 – duplicates
+// *** 7 – assume malicious filesystem image
+// *** 2 – assume you can inject a malicious network packet into the middle of the stack
+// *** 2 – NOMMU
+// *** *6 – sctp networking issues for untrusted devices*
+// *** *2 – minor ipv6 network issues()*
+// *** *1 – gpu driver issue for malicious local user*
+// * [Greg tells us Mythos finding 10 minor bugs is not the problem]
+// * [the problem is twofold. First the mean time to exploit has gone down, so we have to patch much faster]
+// * Mean time to exploit (discover -> disclose -> patch -> deploy cycle)
+// ** 2018 – 63 days
+// ** 2020 – 32 days
+// ** 2024 – 5 days
+// ** 2026 – -7 days [exploit happens before the patch]
+// * [Second the software works, but LLMs are very good at chaining together very minor issues and get access. So you have to fix all the minor issues along the way.]
+
+
 == 2026-09-19 link:https://nypost.com/2026/09/19/us-news/openai-anthropic-oversold-security-breaches-to-pressure-feds-into-protecting-turf-insiders/[OpenAI and Anthropic oversold AI security breaches to pressure feds into protecting turf: insiders]
 
 * OpenAI and Anthropic oversold “rogue AI” hacks to pressure the feds into regulating the industry which would effectively lock out future competition, tech insiders told The Post.
@@ -1133,6 +1166,13 @@ Headquarters: Hangzhou, Zhejiang, China
 
 == 2024-12-13 link:https://arxiv.org/abs/2412.09871?trk=public_post_reshare-text[Byte Latent Transformer: Patches Scale Better Than Tokens]
 * The Byte Latent Transformer (BLT), is a new byte-level LLM architecture that, for the first time, matches tokenization-based LLM performance at scale with significant improvements in inference efficiency and robustness
+
+// == 2024-12-04 link:https://arxiv.org/abs/2412.06090[Trust No AI: Prompt Injection Along The CIA Security Triad]
+//
+// Author: Johann Rehberger (link:https://embracethered.com[Embrace the Red])
+//
+// * The CIA security triad—Confidentiality, Integrity, and Availability—is a cornerstone of data and cybersecurity.
+// * This paper compiles real-world exploits and proof-of-concept examples, based on the research conducted and publicly documented by the author, demonstrating how prompt injection undermines the CIA triad and poses ongoing risks to cybersecurity and AI systems at large.
 
 == 2024-11-27 link:https://www.theverge.com/2024/11/27/24307284/microsoft-debunks-office-ai-data-scraping-rumors[Microsoft says it isn’t using M360 data to train AI models]
 * Microsoft says it isn’t using customer data from its Microsoft 365 apps to train its AI models.
