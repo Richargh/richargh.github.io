@@ -31,6 +31,7 @@ export async function renderHomePageDocument({ page, talks, articles, interviews
     description: page.excerpt,
     type: "website",
     structuredData: person,
+    image: { url: site.profilePic, alt: site.name },
     content: `<main>
                 <article class="home-page" data-source="${escapeHtml(page.sourcePath)}">
                   <section class="home-hero">

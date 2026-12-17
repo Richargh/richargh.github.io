@@ -13,6 +13,7 @@ export interface LayoutOptions {
   description?: string;
   type?: "website" | "article";
   structuredData?: object;
+  image?: { url: string; alt: string };
   showBackToHome?: boolean;
   backLink?: { href: string; label: string };
   headerToolsHtml?: string;
@@ -38,6 +39,8 @@ export function renderLayout(options: LayoutOptions): string {
     <meta property="og:title" content="${escapeHtml(pageTitle)}">
     <meta property="og:type" content="${options.type ?? "website"}">
     <meta property="og:url" content="${canonical}">
+    ${options.image ? `<meta property="og:image" content="${escapeHtml(absoluteUrl(options.image.url))}">
+    <meta property="og:image:alt" content="${escapeHtml(options.image.alt)}">` : ""}
 
     <title>${escapeHtml(pageTitle)}</title>
 

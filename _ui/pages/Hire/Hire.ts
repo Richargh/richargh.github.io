@@ -17,6 +17,7 @@ export function renderHirePageDocument(page: Page): string {
     urlPath: page.urlPath,
     description: page.excerpt,
     type: "website",
+    image: { url: site.profilePic, alt: site.name },
     showBackToHome: true,
     content: `<main>
                 <article class="hire-page" data-source="${escapeHtml(page.sourcePath)}">
