@@ -15,7 +15,7 @@ export function renderHeader({ showBackToHome = false, backLink, toolsHtml = "" 
     <div class="dashboard">
         <div class="site-heading profile-board-col">
            ${toolsHtml}
-           <h4 class="medium">${renderCalloutLink({ href: "/hire/", label: "Let's work together", utilities: ["button-compact", "button-cross-link"] })}</h4>
+           ${renderCalloutLink({ href: "/hire/", label: "Let's work together", className: "header-call-to-action", utilities: ["button-compact", "button-cross-link"] })}
         </div>
 
         <div class="userboard profile-board-col">

@@ -9,16 +9,20 @@
         flex: 0 0 var(--space-content);
         align-self: stretch;
         align-content: flex-end;
-    }
 
-    .site-heading h4 {
-        color: var(--color-text);
+        --header-top-space: calc(1.33 * var(--font-size-h3));
+        font-size: var(--font-size-h3);
         font-family: var(--font-heading);
         font-stretch: ultra-condensed;
-        float: right;
-        margin-bottom: var(--space-content-narrow);
-        margin-right: var(--space-content);
         font-weight: 500;
+        text-align: right;
+        padding-top: var(--header-top-space);
+        padding-bottom: var(--space-content-narrow);
+    }
+
+    .site-heading .header-call-to-action {
+        font-stretch: ultra-condensed;
+        margin-right: var(--space-content);
     }
 
     .site-heading a {

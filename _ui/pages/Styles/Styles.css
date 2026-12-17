@@ -151,7 +151,7 @@
             block-size: 2rem;
             inline-size: 2rem;
             justify-content: center;
-            margin-block-start: var(--space-5xl);
+            margin-block-start: calc(var(--space-5xl) - var(--header-top-space, 0px));
             margin-inline-start: calc(var(--avatar-size) + var(--space-5xl));
         }
 
