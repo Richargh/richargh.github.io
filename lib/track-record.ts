@@ -31,6 +31,7 @@ export interface TrackRecordEntry {
   publication: string;
   company?: TrackRecordCompany;
   author?: string;
+  authorRole?: string;
   authors?: string;
   relations: TrackRecordRelation[];
   tags: string[];
@@ -72,7 +73,7 @@ interface LocatedRelation {
   lineNumber: number;
 }
 type DescriptionItem = [ListItem[], ListItem | null];
-const entryFields = new Set(["Date", "Source", "Quoted source", "Type", "Publication", "Company", "Author", "Authors", "Relations", "Tags"]);
+const entryFields = new Set(["Date", "Source", "Quoted source", "Type", "Publication", "Company", "Author", "Author role", "Authors", "Relations", "Tags"]);
 
 export function isTrackRecord(source: string): boolean {
   return /^:content-type: track-record\r?$/m.test(source);
@@ -149,6 +150,7 @@ export async function parseTrackRecord(source: string, sourcePath = "track recor
     const type = required("Type");
     if (!(trackRecordSourceTypes as readonly string[]).includes(type)) fail(`unknown source Type: ${type}`, fieldLine("Type"));
     const publication = required("Publication");
+    if (fields.has("Author role") && !fields.has("Author")) fail("Author role requires Author", fieldLine("Author role"));
     const tags = fields.lists.get("Tags") || fail(`section ${section.getTitle()}: missing Tags list`, headingLine + 1);
     const companyId = fields.get("Company");
     const company = companyId ? companyById.get(companyId) : undefined;
@@ -161,7 +163,7 @@ export async function parseTrackRecord(source: string, sourcePath = "track recor
     const entry: TrackRecordEntry = {
       id: start < headingLine && lines.slice(start, headingLine).some((line) => line.startsWith("[#")) ? section.getId() : undefined,
       title, date, source: url, quotedSource, type: type as TrackRecordSourceType, publication, company,
-      author: fields.get("Author"), authors: fields.get("Authors"),
+      author: fields.get("Author"), authorRole: fields.get("Author role"), authors: fields.get("Authors"),
       relations, tags,
       content,
       blocks: section.getBlocks().slice(1),
@@ -314,7 +316,7 @@ function renderEntry(entry: TrackRecordEntry): string {
   }
   const previous = entry.relations.filter((relation) => relation.type === "previous").map((relation) => relation.reference);
   if (previous.length) details.push(`Previous: ${previous.join(", ")}`);
-  if (entry.author) details.push(`Author: ${entry.author}`);
+  if (entry.author) details.push(`Author: ${entry.author}${entry.authorRole ? ` (${entry.authorRole})` : ""}`);
   if (entry.authors) details.push(`Authors: ${entry.authors}`);
   const metadata = details.map((detail, index) => detail + (index < details.length - 1 ? " +" : "")).join("\n");
   const attribution = entry.quotedSource ? `\nQuoted source: ${entry.quotedSource}\n` : "";

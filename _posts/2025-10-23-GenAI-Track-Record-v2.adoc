@@ -291,8 +291,9 @@ Tags::
 Date:: 2026-05-11
 Source:: https://daniel.haxx.se/blog/2026/05/11/mythos-finds-a-curl-vulnerability/
 Type:: article
-Publication:: Daniel Stenberg’s blog
-Author:: Daniel Stenberg (cURL Maintainer)
+Publication:: Blog
+Author:: Daniel Stenberg
+Author role:: cURL Maintainer
 Tags::
 * security-findings
 --
@@ -565,7 +566,6 @@ Date:: 2025-10-31
 Source:: https://ai.meta.com/blog/practical-ai-agent-security/
 Type:: article
 Publication:: Meta AI Blog
-Author:: Meta
 Tags::
 * security-research
 --
@@ -888,7 +888,7 @@ Date:: 2025-09-25
 Source:: https://cloud.google.com/resources/content/2025-dora-ai-assisted-software-development-report
 Quoted source:: https://itrevolution.com/articles/ais-mirror-effect-how-the-2025-dora-report-reveals-your-organizations-true-capabilities/
 Type:: article
-Publication:: IT Revolution
+Publication:: DORA
 Tags::
 * productivity
 --

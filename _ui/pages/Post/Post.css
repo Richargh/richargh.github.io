@@ -130,13 +130,28 @@
         color: var(--color-text);
     }
 
+    .track-record-classifications {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-s);
+        margin-block-end: var(--space-s);
+        font-family: var(--font-body);
+        font-size: var(--font-size-xl);
+        line-height: 1.5;
+
+        & > span {
+            font: inherit;
+        }
+    }
+
     .track-record-tags {
         display: flex;
         flex-wrap: wrap;
         gap: 0.35rem;
         list-style: none;
         padding: 0;
-        margin: 0 0 var(--space-s);
+        margin: 0;
         font-size: var(--font-size-xl);
         line-height: 1.5;
     }

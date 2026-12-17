@@ -5,10 +5,16 @@ import { escapeHtml } from "./html.ts";
 /** Enhance the compatibility HTML without changing heading IDs or cross-references. */
 export async function renderTrackRecordTimeline(record: TrackRecord): Promise<string> {
   let html = await convertAsciiDocFragment(record.body);
-  // Quotation attribution moves into the metadata row, rather than appearing twice.
+  // Attribution moves into the metadata row, rather than appearing twice.
   for (const entry of record.entries) {
-    if (!entry.quotedSource) continue;
-    html = html.replace(await convertAsciiDocFragment(`Quoted source: ${entry.quotedSource}`), "");
+    const attributions = [
+      entry.quotedSource && `Quoted source: ${entry.quotedSource}`,
+      entry.author && `Author: ${entry.author}${entry.authorRole ? ` (${entry.authorRole})` : ""}`,
+      entry.authors && `Authors: ${entry.authors}`,
+    ];
+    for (const attribution of attributions) {
+      if (attribution) html = html.replace(await convertAsciiDocFragment(attribution), "");
+    }
   }
   const sectionCount = [...html.matchAll(/<div class="sect1">/g)].length;
   const introCount = sectionCount - record.entries.length;
@@ -41,15 +47,17 @@ export async function renderTrackRecordTimeline(record: TrackRecord): Promise<st
 }
 
 function renderEntryMetadata(entry: TrackRecordEntry, permalink: string): string {
-  const label = (value: string) => escapeHtml(value.replaceAll("-", " ").replace(/\bllm\b/g, "LLM"));
   const quotedSource = entry.quotedSource
-    ? `<span class="track-record-attribution">Quoted via: <a href="${escapeHtml(entry.quotedSource)}">${escapeHtml(new URL(entry.quotedSource).hostname.replace(/^www\./, ""))}</a></span>`
+    ? `<span class="track-record-attribution">Quote from: <a href="${escapeHtml(entry.quotedSource)}">${escapeHtml(new URL(entry.quotedSource).hostname.replace(/^www\./, ""))}</a></span>`
     : "";
+  const author = entry.author ? `${entry.author}${entry.authorRole ? `, ${entry.authorRole}` : ""}` : undefined;
+  const authors = [author, entry.authors].filter(Boolean).join("; ");
+  const byline = authors ? `<span class="track-record-attribution">By ${escapeHtml(authors)}</span>` : "";
   return `<div class="track-record-meta">
 ${permalink || `<time class="track-record-date" datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time>`}
-<span class="track-record-attribution">Source: <a class="track-record-publisher" href="${escapeHtml(entry.source)}">${escapeHtml(entry.publication)}</a></span>
+<span class="track-record-attribution"><a class="track-record-publisher" href="${escapeHtml(entry.source)}">${escapeHtml(entry.publication)}</a></span>
 ${quotedSource}
-<span class="track-record-type">${label(entry.type)}</span>
+${byline}
 </div>`;
 }
 
@@ -57,5 +65,6 @@ function renderEntryTags(entry: TrackRecordEntry): string {
   const tags = entry.tags.map((tag) =>
     `<li class="track-record-tag" data-tag="${escapeHtml(tag)}">${escapeHtml(tag.replaceAll("-", " ").replace(/\bllm\b/g, "LLM"))}</li>`,
   ).join("");
-  return `<ul class="track-record-tags" aria-label="Topics">${tags}</ul>`;
+  const type = escapeHtml(entry.type.replaceAll("-", " "));
+  return `<div class="track-record-classifications"><ul class="track-record-tags" aria-label="Topics">${tags}</ul><span class="track-record-type">${type}</span></div>`;
 }
