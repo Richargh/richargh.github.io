@@ -3,6 +3,7 @@ import { basename, join } from "node:path";
 import { convertAsciiDocFragment } from "./asciidoc.ts";
 import { splitFrontMatter } from "./frontmatter.ts";
 import { isTrackRecord, parseTrackRecord } from "./track-record.ts";
+import { renderTrackRecordTimeline } from "./track-record-timeline.ts";
 import { outputKeyForUrlPath } from "./output-compat.ts";
 
 export interface Post {
@@ -149,16 +150,16 @@ export async function inventoryPosts(options: LoadPostsOptions = {}): Promise<Po
 export async function loadPost(sourcePath: string): Promise<Post> {
   const source = await readFile(sourcePath, "utf8");
   const { attributes, body: originalBody } = splitFrontMatter(source);
-  const body = isTrackRecord(originalBody)
-    ? (await parseTrackRecord(originalBody, sourcePath, {
+  const record = isTrackRecord(originalBody)
+    ? await parseTrackRecord(originalBody, sourcePath, {
       lineOffset: source.slice(0, source.length - originalBody.length).split("\n").length - 1,
-    })).body
-    : originalBody;
+    })
+    : undefined;
   const inferred = inferPostMetadata(sourcePath);
   const title = stringAttribute(attributes.title) ?? inferred.title;
   const slug = inferred.title;
   const permalink = stringAttribute(attributes.permalink);
-  const html = await convertAsciiDocFragment(body);
+  const html = record ? await renderTrackRecordTimeline(record) : await convertAsciiDocFragment(originalBody);
 
   return {
     sourcePath,

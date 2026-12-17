@@ -1,0 +1,74 @@
+@layer argh.pages {
+    .track-record-timeline {
+        /* main starts one content margin inside the panel's left border. */
+        --timeline-axis: calc(-1 * var(--space-content-narrow) - var(--border-width) / 2);
+        --timeline-color: var(--color-primary);
+        position: relative;
+        padding-block: 0.5rem;
+        margin-block: 2rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: var(--timeline-axis);
+            width: 2px;
+            transform: translateX(-50%);
+            background: var(--timeline-color);
+        }
+    }
+
+    .track-record-year {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        margin-block: 1rem 2rem;
+        text-align: center;
+        color: var(--timeline-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+
+        &::before {
+            content: "";
+            margin-inline-start: var(--timeline-axis);
+            height: 1px;
+            background: color-mix(in srgb, var(--timeline-color) 35%, transparent);
+        }
+
+        & > span {
+            grid-column: 2;
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border: 1px solid var(--timeline-color);
+            border-radius: 0.35rem;
+            background: var(--color-background);
+        }
+    }
+
+    .track-record-entry {
+        position: relative;
+        padding-inline-start: 0;
+        padding-block-end: 2rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: calc(var(--timeline-axis) - 0.3rem);
+            inset-block-start: 0.65rem;
+            width: 0.6rem;
+            height: 0.6rem;
+            border-radius: 50%;
+            background: var(--timeline-color);
+            box-shadow: 0 0 0 4px var(--color-background);
+        }
+
+        & > h2 {
+            margin-block-start: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    /* Keep the same edge alignment on mobile, even when dots are partly clipped. */
+}
