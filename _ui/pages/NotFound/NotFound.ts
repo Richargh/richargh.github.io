@@ -6,11 +6,13 @@ export function renderNotFoundPageDocument(): string {
     urlPath: "/404.html",
     type: "website",
     showBackToHome: true,
-    content: `<h1>404</h1>
-
-<p><strong>Page not found :(</strong></p>
-<p>The requested page could not be found.</p>
-
-<button class="not-found-home" type="button" onclick="window.location='/'">Go Home</button>`,
+    content: `<main>
+  <article>
+    <h1>Not Found</h1>
+    <div class="content">
+      <p>The requested page could not be found.</p>
+    </div>
+  </article>
+</main>`,
   });
 }

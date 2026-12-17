@@ -51,7 +51,8 @@ async function readFirstExisting(paths: string[]): Promise<{ path: string; bytes
     try {
       return { path, bytes: await readFile(path) };
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
     }
   }
 }
@@ -63,8 +64,11 @@ const server = createServer(async (request, response) => {
     const file = await readFirstExisting(candidatePaths(url.pathname));
 
     if (!file) {
-      response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-      response.end("Not Found. Run `npm run generate` first if generated/ is missing.");
+      const notFound = await readFirstExisting([join(generatedDir, "404.html")]);
+      response.writeHead(404, {
+        "content-type": notFound ? contentType(notFound.path) : "text/plain; charset=utf-8"
+      });
+      response.end(notFound?.bytes ?? "Not Found. Run `npm run generate` first if generated/ is missing.");
       return;
     }
 
