@@ -5,6 +5,7 @@ import { absoluteUrl, site } from "../../../lib/config.ts";
 import { escapeHtml } from "../../../lib/html.ts";
 import { renderJavaScriptImportMap } from "../../../lib/javascript-import-map.ts";
 import { renderStructuredData } from "../../../lib/structured-data.ts";
+import { pageTitle as formatPageTitle } from "../../../lib/page-title.ts";
 
 export interface LayoutOptions {
   title?: string;
@@ -20,7 +21,7 @@ export interface LayoutOptions {
 }
 
 export function renderLayout(options: LayoutOptions): string {
-  const pageTitle = options.title ?? site.title;
+  const pageTitle = formatPageTitle(options.title, options.urlPath);
   const description = options.description ?? site.tagLine;
   const canonical = absoluteUrl(options.urlPath);
 
@@ -31,14 +32,14 @@ export function renderLayout(options: LayoutOptions): string {
     <meta charset="utf-8">
     <link href="/assets/css/style.css" rel="stylesheet" fetchpriority="high" media="all" class="default"/>
     <meta name="color-scheme" content="light dark">
-    <meta property="og:site_name" content="Knowledge Continuum"/>
+    <meta property="og:site_name" content="${escapeHtml(site.title)}"/>
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="article:author" content="${site.url}/">
     <meta property="og:title" content="${escapeHtml(pageTitle)}">
     <meta property="og:type" content="${options.type ?? "website"}">
     <meta property="og:url" content="${canonical}">
 
-    <title>${escapeHtml(site.title)}</title>
+    <title>${escapeHtml(pageTitle)}</title>
 
     <link rel="canonical" href="${canonical}"/>
     <link rel="apple-touch-icon" href="${site.profilePic}">

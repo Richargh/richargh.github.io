@@ -42,7 +42,7 @@ test("doorway renders only the selected appearance with no Resource self-link", 
   assert.ok(html.includes(renderTalkCard({ ...talk, appearances: [appearance] }, [], "Original talk", false)));
   assert.equal((html.match(/class="article-card"/g) ?? []).length, 1);
   assert.match(html, /<h1>2025-01-01 - Old conference<\/h1>/);
-  assert.ok(html.includes(`<title>${escapeHtml(site.title)}</title>`));
+  assert.ok(html.includes(`<title>${escapeHtml(`${appearance.date} - ${appearance.conference} — ${site.title}`)}</title>`));
   assert.match(html, /rel="canonical" href="https:\/\/richargh.de\/t\/demo\/old-conf\/"/);
   for (const url of ["old-slides", "video", "code", "read", "workshop"]) {
     assert.ok(html.includes(`href="https://example.com/${url}"`));

@@ -1,7 +1,8 @@
 import { person } from "./identity.ts";
 
 export const site = {
-  title: "Richard's Blog",
+  title: person.name,
+  homepageTitle: `${person.name} — Software Archeologist & Coding Architect`,
   name: person.name,
   tagLine: person.description,
   url: person.url.replace(/\/$/, ""),
