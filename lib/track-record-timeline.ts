@@ -28,7 +28,7 @@ export async function renderTrackRecordTimeline(record: TrackRecord): Promise<st
     // both the source link and Asciidoctor's enclosing heading self-link.
     const id = /<h2\b[^>]*\bid="([^"]+)"/.exec(heading)?.[1];
     const permalink = id
-      ? `<a class="track-record-date track-record-permalink" href="#${id}" aria-label="Permalink to entry dated ${escapeHtml(entry.date)}"><time datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time> #</a>`
+      ? `<a class="track-record-date track-record-permalink" href="#${id}" data-tag="${escapeHtml(entry.tags[0] ?? "")}" aria-label="Permalink to entry dated ${escapeHtml(entry.date)}"><time datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time> #</a>`
       : "";
     const title = heading.replace(
       /(<h2\b[^>]*>)[\s\S]*?<a href="[^"]*">([\s\S]*)<\/a><\/a><\/h2>/,

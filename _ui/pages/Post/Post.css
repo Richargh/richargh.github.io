@@ -2,7 +2,7 @@
     .track-record-timeline {
         /* main starts one content margin inside the panel's left border. */
         --timeline-axis: calc(-1 * var(--space-content-narrow) - var(--border-width) / 2);
-        --timeline-color: var(--color-primary);
+        --timeline-color: var(--color-rule);
         position: relative;
         padding-block: 0.5rem;
         margin-block: 2rem;
@@ -25,7 +25,7 @@
         align-items: center;
         margin-block: 1rem 2rem;
         text-align: center;
-        color: var(--timeline-color);
+        color: var(--color-text-muted);
         font-size: var(--font-size-h4);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
@@ -98,7 +98,7 @@
         position: relative;
         display: inline-block;
         white-space: nowrap;
-        color: var(--color-link);
+        color: var(--tag-ink);
         font-size: inherit;
         font-weight: 400;
         text-decoration: none;
@@ -112,12 +112,13 @@
             width: 0.6rem;
             height: 0.6rem;
             border-radius: 50%;
-            background: var(--timeline-color);
+            background: var(--tag-ink);
             box-shadow: 0 0 0 4px var(--color-background);
         }
 
         &:hover,
         &:focus-visible {
+            color: var(--tag-ink);
             text-decoration: underline;
         }
     }
@@ -141,13 +142,18 @@
     }
 
     .track-record-tag {
-        --tag-ink: light-dark(#285f95, #a5d8ff);
-        --tag-fill: light-dark(#edf4fc, #14283d);
         margin: 0;
         padding: 0.1rem 0.55rem;
         border-radius: 999px;
         background: var(--tag-fill);
         color: var(--tag-ink);
+    }
+
+    /* Dots and pills share one palette; the dot uses the entry's first tag. */
+    .track-record-permalink,
+    .track-record-tag {
+        --tag-ink: light-dark(#285f95, #a5d8ff);
+        --tag-fill: light-dark(#edf4fc, #14283d);
 
         &[data-tag^="security"],
         &[data-tag="law"],
