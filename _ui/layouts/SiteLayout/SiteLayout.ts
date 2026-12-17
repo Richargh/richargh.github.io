@@ -4,12 +4,14 @@ import { renderScrollToTop } from "../../blocks/ScrollToTop/ScrollToTop.ts";
 import { absoluteUrl, site } from "../../../lib/config.ts";
 import { escapeHtml } from "../../../lib/html.ts";
 import { renderJavaScriptImportMap } from "../../../lib/javascript-import-map.ts";
+import { renderStructuredData } from "../../../lib/structured-data.ts";
 
 export interface LayoutOptions {
   title?: string;
   urlPath: string;
   description?: string;
   type?: "website" | "article";
+  structuredData?: object;
   showBackToHome?: boolean;
   backLink?: { href: string; label: string };
   headerToolsHtml?: string;
@@ -42,6 +44,7 @@ export function renderLayout(options: LayoutOptions): string {
     <link rel="apple-touch-icon" href="${site.profilePic}">
     <link rel="icon" href="${site.favicon}" type="image/png" sizes="16x16"/>
     <link href="/assets/css/microlighter.css" rel="stylesheet" media="all"/>
+    ${options.structuredData ? renderStructuredData(options.structuredData) : ""}
     ${renderJavaScriptImportMap()}
     <script type="module">
       import "microlighter";

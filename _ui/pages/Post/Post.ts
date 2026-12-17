@@ -2,6 +2,7 @@ import { renderPostMeta } from "../../blocks/ContentMeta/ContentMeta.ts";
 import { renderLayout } from "../../layouts/SiteLayout/SiteLayout.ts";
 import type { Post } from "../../../lib/content.ts";
 import { escapeHtml, unsafeAsciiDocHtml } from "../../../lib/html.ts";
+import { blogPostingStructuredData } from "../../../lib/structured-data.ts";
 
 export function renderPostDocument(post: Post): string {
   return renderLayout({
@@ -9,6 +10,7 @@ export function renderPostDocument(post: Post): string {
     urlPath: post.urlPath,
     description: post.excerpt,
     type: "article",
+    structuredData: blogPostingStructuredData(post),
     showBackToHome: true,
     content: `<main>
                 <article data-source="${escapeHtml(post.sourcePath)}">

@@ -56,6 +56,7 @@ await writeFile(join(outputDir, "sitemap.xml"), await renderSitemap(), "utf8");
 await writeFile(join(outputDir, "robots.txt"), renderRobots(), "utf8");
 await writeFile(join(outputDir, "404.html"), `${render404()}\n`, "utf8");
 await writeFile(join(outputDir, "CNAME"), await readFile(join("routes", "CNAME"), "utf8"), "utf8");
+await cp("_data/person.jsonld", join(outputDir, "person.jsonld"));
 for (const post of posts) {
   const outputPath = outputPathForUrlPath(post.urlPath);
   await mkdir(join(outputDir, ...outputPath.slice(0, -1)), { recursive: true });

@@ -8,6 +8,7 @@ import {renderLayout} from "../../layouts/SiteLayout/SiteLayout.ts";
 import type {Article} from "../../../lib/articles.ts";
 import {convertTaggedAsciiDocFragment} from "../../../lib/asciidoc.ts";
 import { site } from "../../../lib/config.ts";
+import { person } from "../../../lib/identity.ts";
 import type {Page} from "../../../lib/content.ts";
 import {escapeHtml, unsafeAsciiDocHtml} from "../../../lib/html.ts";
 import type {InterviewAppearance} from "../../../lib/interviews.ts";
@@ -29,6 +30,7 @@ export async function renderHomePageDocument({ page, talks, articles, interviews
     urlPath: "/",
     description: page.excerpt,
     type: "website",
+    structuredData: person,
     content: `<main>
                 <article class="home-page" data-source="${escapeHtml(page.sourcePath)}">
                   <section class="home-hero">

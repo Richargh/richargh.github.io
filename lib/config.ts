@@ -1,9 +1,11 @@
+import { person } from "./identity.ts";
+
 export const site = {
   title: "Richard's Blog",
-  name: "Richard Groß",
-  tagLine: "IT Archaeology: Mend Software · Create Options · Increase ROI",
-  url: "https://richargh.de",
-  profilePic: "/assets/img/profile.avif",
+  name: person.name,
+  tagLine: person.description,
+  url: person.url.replace(/\/$/, ""),
+  profilePic: new URL(person.image).pathname,
   favicon: "/assets/img/favicon.ico",
   feedUrl: "/feed.xml",
   noObligationCoffeeUrl: "https://bookings.cloud.microsoft/bookwithme/user/a517f5573623407f884f655d3eeebc8d@maibornwolff.de?anonymous&ismsaljsauthenabled&ep=plink",
