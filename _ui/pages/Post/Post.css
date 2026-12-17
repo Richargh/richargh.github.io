@@ -26,7 +26,7 @@
         margin-block: 1rem 2rem;
         text-align: center;
         color: var(--timeline-color);
-        font-size: 1.25rem;
+        font-size: var(--font-size-h4);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
 
@@ -52,11 +52,63 @@
         padding-inline-start: 0;
         padding-block-end: 2rem;
 
+        & > h2 {
+            margin-block: 0 var(--space-content-narrow);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .track-record-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.4rem 0.65rem;
+        margin-block-end: var(--space-s);
+        font-family: var(--font-body);
+        font-size: var(--font-size-base);
+        line-height: 1.5;
+    }
+
+    .track-record-date {
+        color: var(--color-text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .track-record-meta > span,
+    .track-record-meta > time {
+        font: inherit;
+    }
+
+    .track-record-attribution {
+        color: var(--color-text-muted);
+    }
+
+    .track-record-meta a {
+        color: var(--color-link);
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+
+        &:hover {
+            color: var(--color-link);
+            text-decoration: underline;
+        }
+    }
+
+    .track-record-entry .track-record-permalink {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        color: var(--color-link);
+        font-size: inherit;
+        font-weight: 400;
+        text-decoration: none;
+
         &::before {
             content: "";
             position: absolute;
             inset-inline-start: calc(var(--timeline-axis) - 0.3rem);
-            inset-block-start: 0.65rem;
+            inset-block-start: 50%;
+            transform: translateY(-50%);
             width: 0.6rem;
             height: 0.6rem;
             border-radius: 50%;
@@ -64,9 +116,65 @@
             box-shadow: 0 0 0 4px var(--color-background);
         }
 
-        & > h2 {
-            margin-block-start: 0;
-            overflow-wrap: anywhere;
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    }
+
+    .track-record-type {
+        padding: 0.1rem 0.5rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: 0.3rem;
+        color: var(--color-text);
+    }
+
+    .track-record-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        list-style: none;
+        padding: 0;
+        margin: 0 0 var(--space-s);
+        font-size: var(--font-size-xl);
+        line-height: 1.5;
+    }
+
+    .track-record-tag {
+        --tag-ink: light-dark(#285f95, #a5d8ff);
+        --tag-fill: light-dark(#edf4fc, #14283d);
+        margin: 0;
+        padding: 0.1rem 0.55rem;
+        border-radius: 999px;
+        background: var(--tag-fill);
+        color: var(--tag-ink);
+
+        &[data-tag^="security"],
+        &[data-tag="law"],
+        &[data-tag="ethics"] {
+            --tag-ink: light-dark(#7040a0, #dab5ff);
+            --tag-fill: light-dark(#f3ecfa, #30203f);
+        }
+
+        &[data-tag="economics"],
+        &[data-tag="productivity"],
+        &[data-tag="infrastructure"] {
+            --tag-ink: light-dark(#805800, #ffdb8a);
+            --tag-fill: light-dark(#fff4d9, #382b13);
+        }
+
+        &[data-tag="cognition"],
+        &[data-tag="environment"],
+        &[data-tag="data-acquisition"] {
+            --tag-ink: light-dark(#176859, #96e5d4);
+            --tag-fill: light-dark(#e6f5f0, #13342d);
+        }
+
+        &[data-tag$="release"],
+        &[data-tag="standards"],
+        &[data-tag="practices"] {
+            --tag-ink: light-dark(#98452b, #ffc0a6);
+            --tag-fill: light-dark(#fff0e9, #3e251c);
         }
     }
 
